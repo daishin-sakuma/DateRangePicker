@@ -2,6 +2,7 @@
 
 A lightweight date range picker in vanilla JavaScript, with zero dependencies. No jQuery, no Moment.js, no framework and no build step: one JavaScript file and one CSS file, about 5 kB minified and gzipped.
 
+[![npm version](https://img.shields.io/npm/v/vanilla-date-range-picker)](https://www.npmjs.com/package/vanilla-date-range-picker)
 [![License: MIT](https://img.shields.io/github/license/daishin-sakuma/DateRangePicker)](LICENSE)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![Size: about 5 kB min+gzip](https://img.shields.io/badge/min%2Bgzip-~5%20kB-blue)
@@ -35,14 +36,25 @@ A lightweight date range picker in vanilla JavaScript, with zero dependencies. N
 
 ## Installation
 
-Load the two files from the jsDelivr CDN:
+Install it from npm:
 
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/daishin-sakuma/DateRangePicker@v1.6.0/date-range-picker.css">
-<script src="https://cdn.jsdelivr.net/gh/daishin-sakuma/DateRangePicker@v1.6.0/date-range-picker.js"></script>
+```bash
+npm install vanilla-date-range-picker
 ```
 
-Or download `date-range-picker.js` and `date-range-picker.css` from this repository and serve them with your site.
+```js
+import createDateRangePicker from 'vanilla-date-range-picker';
+import 'vanilla-date-range-picker/date-range-picker.css';
+```
+
+Without a bundler, load the two files from the jsDelivr CDN instead. The script then defines `createDateRangePicker` as a global:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-date-range-picker@1.6.1/date-range-picker.css">
+<script src="https://cdn.jsdelivr.net/npm/vanilla-date-range-picker@1.6.1/date-range-picker.js"></script>
+```
+
+You can also download `date-range-picker.js` and `date-range-picker.css` from this repository and serve them with your site.
 
 ---
 
@@ -97,6 +109,8 @@ The picker attaches to a DOM element, so it works inside any framework. Create i
 
 ```jsx
 import { useEffect, useRef } from 'react';
+import createDateRangePicker from 'vanilla-date-range-picker';
+import 'vanilla-date-range-picker/date-range-picker.css';
 
 function DateRangeField({ onChange }) {
   const ref = useRef(null);

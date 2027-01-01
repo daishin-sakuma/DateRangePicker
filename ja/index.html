@@ -74,9 +74,10 @@
         "description": "Lightweight vanilla JavaScript date range picker with zero dependencies: two-month calendar, range preview, endpoint re-editing, dark mode and full keyboard navigation.",
         "url": "https://daishin-sakuma.github.io/DateRangePicker/",
         "codeRepository": "https://github.com/daishin-sakuma/DateRangePicker",
+        "downloadUrl": "https://www.npmjs.com/package/vanilla-date-range-picker",
         "programmingLanguage": "JavaScript",
         "runtimePlatform": "Web browser",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": true,
         "image": "https://daishin-sakuma.github.io/DateRangePicker/assets/og-image.png",
@@ -236,10 +237,15 @@
 
       <section id="installation">
         <h2>インストール</h2>
-        <p>jsDelivr の CDN から、2 つのファイルを読み込みます。</p>
-        <pre class="code"><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/daishin-sakuma/DateRangePicker@v1.6.0/date-range-picker.css"&gt;
-&lt;script src="https://cdn.jsdelivr.net/gh/daishin-sakuma/DateRangePicker@v1.6.0/date-range-picker.js"&gt;&lt;/script&gt;</code></pre>
-        <p><a href="https://github.com/daishin-sakuma/DateRangePicker">GitHub のリポジトリ</a>から <code>date-range-picker.js</code> と <code>date-range-picker.css</code> をダウンロードして、自分のサイトに置くこともできます。</p>
+        <p>npm からインストールします。</p>
+        <pre class="code"><code>npm install vanilla-date-range-picker</code></pre>
+        <p>インストールしたら、関数とスタイルをインポートします。</p>
+        <pre class="code"><code>import createDateRangePicker from 'vanilla-date-range-picker';
+import 'vanilla-date-range-picker/date-range-picker.css';</code></pre>
+        <p>バンドラを使わない場合は、jsDelivr の CDN から 2 つのファイルを読み込みます。このときは、<code>createDateRangePicker</code> がグローバル関数として定義されます。</p>
+        <pre class="code"><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-date-range-picker@1.6.1/date-range-picker.css"&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/vanilla-date-range-picker@1.6.1/date-range-picker.js"&gt;&lt;/script&gt;</code></pre>
+        <p><a href="https://github.com/daishin-sakuma/DateRangePicker">GitHub のリポジトリ</a>から <code>date-range-picker.js</code> と <code>date-range-picker.css</code> をダウンロードして、自分のサイトに置くこともできます。npm のパッケージ名は <a href="https://www.npmjs.com/package/vanilla-date-range-picker">vanilla-date-range-picker</a> です。</p>
       </section>
 
       <section id="usage">
@@ -323,6 +329,8 @@
         <h2>React、Vue、Svelte で使う</h2>
         <p>DateRangePicker は DOM 要素に取り付けて使うので、どのフレームワークの中でも動きます。要素がマウントされたときに作成し、アンマウントされるときに <code>destroy()</code> を呼んでください。React では次のように書きます。</p>
         <pre class="code"><code>import { useEffect, useRef } from 'react';
+import createDateRangePicker from 'vanilla-date-range-picker';
+import 'vanilla-date-range-picker/date-range-picker.css';
 
 function DateRangeField({ onChange }) {
   const ref = useRef(null);
@@ -366,7 +374,7 @@ function DateRangeField({ onChange }) {
   </main>
 
   <footer class="site-footer">
-    <p>MIT License · © 2026 Daishin Sakuma · <a href="https://github.com/daishin-sakuma/DateRangePicker">GitHub でソースを見る</a> · <a href="https://github.com/daishin-sakuma/DateRangePicker/issues">不具合を報告する</a></p>
+    <p>MIT License · © 2026 Daishin Sakuma · <a href="https://github.com/daishin-sakuma/DateRangePicker">GitHub でソースを見る</a> · <a href="https://www.npmjs.com/package/vanilla-date-range-picker">npm</a> · <a href="https://github.com/daishin-sakuma/DateRangePicker/issues">不具合を報告する</a></p>
   </footer>
 </body>
 </html>
