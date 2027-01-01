@@ -1,32 +1,48 @@
-# Date Range Picker
+# DateRangePicker
 
-A clean, production-grade 2-month Date Range Picker UI prototype matching the exact Figma specifications.
+A lightweight date range picker in vanilla JavaScript, with zero dependencies. No jQuery, no Moment.js, no framework and no build step: one JavaScript file and one CSS file, about 5 kB minified and gzipped.
 
-🔗 **Live Demo:** [https://daishin-sakuma.github.io/DateRangePicker/](https://daishin-sakuma.github.io/DateRangePicker/)
+[![License: MIT](https://img.shields.io/github/license/daishin-sakuma/DateRangePicker)](LICENSE)
+![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
+![Size: about 5 kB min+gzip](https://img.shields.io/badge/min%2Bgzip-~5%20kB-blue)
+
+[![DateRangePicker showing a two-month calendar with a selected date range](assets/og-image.png)](https://daishin-sakuma.github.io/DateRangePicker/)
+
+**[Live demo and documentation](https://daishin-sakuma.github.io/DateRangePicker/)** · **[日本語のドキュメント](https://daishin-sakuma.github.io/DateRangePicker/ja/)**
 
 ---
 
-## Key Features
+## Features
 
-1. **Dual Month Display**
-   - Two consecutive months side by side, navigated with `<` and `>`.
+1. **Two-month calendar**
+   - Two consecutive months side by side, navigated with `<` and `>`, or a single month.
    - On narrow screens the months stack vertically with both arrows on the top month.
-2. **English Formatting**
-   - Weekdays: `Su Mo Tu We Th Fr Sa` · Month headers: `November 2026`
-   - Trigger: `Nov 3 – Dec 10, 2026`, `Nov 3 – 10, 2026`, `Nov 3, 2026`, or `Dec 30, 2026 – Jan 2, 2027`.
-3. **Range Styling**
-   - Row-level rounded bands for the range, outlined pills for the endpoints.
-   - Two adjacent days merge into a single pill.
-4. **Selection & Re-editing**
+2. **Live range preview**
    - The range previews as the pointer moves; the second click commits it (and optionally closes the dropdown).
+   - Row-level rounded bands for the range, outlined pills for the endpoints. Two adjacent days merge into a single pill.
+3. **Re-editing**
    - Clicking an endpoint re-edits it while the other end stays fixed.
    - Clicking the same endpoint again without moving away selects just that day; moving away and back cancels the edit.
    - Closing mid-selection (outside click, `Esc`, or the trigger) restores the previous range.
-5. **Customizable** — light/dark theme, key color, open on hover, close on mouse leave, auto-close, 1 or 2 months, week start, and corner radius (see [Usage](#usage)); the demo page has a settings panel to try them live.
-6. **Keyboard & Accessibility**
-   - `Enter` / `Space` / `↓` on the trigger opens the calendar and focuses a day.
-   - Arrow keys move by day/week, `Home` / `End` to the week edges, `PageUp` / `PageDown` by month.
-   - `Esc` closes and returns focus to the trigger. Selected days expose `aria-pressed`.
+4. **Light and dark themes** — follows the OS setting by default, or pin it to light or dark.
+5. **One accent color** — pass any CSS color and every selection shade is derived from it.
+6. **Keyboard and screen reader support** — see [Keyboard shortcuts](#keyboard-shortcuts). Selected days expose `aria-pressed`, and each day has a full spoken label.
+7. **English formatting**
+   - Weekdays: `Su Mo Tu We Th Fr Sa` · Month headers: `November 2026`
+   - Trigger: `Nov 3 – Dec 10, 2026`, `Nov 3 – 10, 2026`, `Nov 3, 2026`, or `Dec 30, 2026 – Jan 2, 2027`.
+
+---
+
+## Installation
+
+Load the two files from the jsDelivr CDN:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/daishin-sakuma/DateRangePicker@v1.6.0/date-range-picker.css">
+<script src="https://cdn.jsdelivr.net/gh/daishin-sakuma/DateRangePicker@v1.6.0/date-range-picker.js"></script>
+```
+
+Or download `date-range-picker.js` and `date-range-picker.css` from this repository and serve them with your site.
 
 ---
 
@@ -49,7 +65,7 @@ A clean, production-grade 2-month Date Range Picker UI prototype matching the ex
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `range` | `{ start: null, end: null }` | Initial range |
+| `range` | `{ start: null, end: null }` | The selected range |
 | `accentColor` | `null` | Any CSS color for the selection; `null` keeps it monochrome |
 | `openOnHover` | `false` | Open the dropdown when the mouse moves onto the trigger |
 | `closeOnLeave` | `false` | Close the dropdown when the mouse leaves the trigger and calendar |
@@ -61,9 +77,58 @@ A clean, production-grade 2-month Date Range Picker UI prototype matching the ex
 | `theme` | `'auto'` | `'auto'` follows the OS light/dark setting; `'light'` or `'dark'` pins it |
 | `onChange` | `() => {}` | Called with `{ start, end }` when a range is committed |
 
-The returned object exposes `open()`, `close()`, `getRange()`, and `setOptions(options)`. `createDateRangePicker.defaults` holds the default options.
+The returned object exposes these methods:
+
+| Method | Description |
+| --- | --- |
+| `open()` | Opens the calendar |
+| `close()` | Closes the calendar; a selection in progress is cancelled |
+| `getRange()` | Returns the current `{ start, end }` |
+| `setOptions(options)` | Changes any options, including `range`, and re-renders |
+| `destroy()` | Removes the picker and its event listeners |
+
+`createDateRangePicker.defaults` holds the default options. TypeScript types are in `date-range-picker.d.ts`.
 
 The demo's settings panel shows the matching `createDateRangePicker(...)` call (non-default options only) with a **Copy** button, so a configuration tried there can be pasted straight into an app.
+
+### With React, Vue or Svelte
+
+The picker attaches to a DOM element, so it works inside any framework. Create it when the element mounts and call `destroy()` when it unmounts:
+
+```jsx
+import { useEffect, useRef } from 'react';
+
+function DateRangeField({ onChange }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const picker = createDateRangePicker(ref.current, { onChange });
+    return () => picker.destroy();
+  }, []);
+
+  return <div ref={ref} />;
+}
+```
+
+---
+
+## Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| `Enter`, `Space` or `↓` on the trigger | Open the calendar and focus a day |
+| `←` `→` | Previous or next day |
+| `↑` `↓` | Previous or next week |
+| `Home` `End` | First or last day of the week |
+| `PageUp` `PageDown` | Previous or next month |
+| `Enter` or `Space` on a day | Select the day |
+| `Esc` | Close the calendar and return focus to the trigger |
+
+---
+
+## Browser support
+
+Current versions of Chrome, Edge, Firefox and Safari. The styles use the CSS `light-dark()` and `color-mix()` functions, so the picker needs Chrome or Edge 123, Firefox 120, Safari 17.5, or newer.
 
 ---
 
@@ -73,7 +138,10 @@ The demo's settings panel shows the matching `createDateRangePicker(...)` call (
 | --- | --- |
 | `date-range-picker.js` | The component: state, rendering, and interactions (no dependencies) |
 | `date-range-picker.css` | Component styles; tokens are scoped to `.picker`, selection colors derive from `--accent` |
-| `index.html`, `demo.js`, `demo.css` | Demo page with a settings panel driving `setOptions()` |
+| `date-range-picker.d.ts` | TypeScript types |
+| `index.html`, `demo.js`, `demo.css` | Demo and documentation page with a settings panel driving `setOptions()` |
+| `ja/index.html` | Japanese version of the page |
+| `assets/`, `sitemap.xml` | Icons, the social preview image, and the sitemap for search engines |
 
 ---
 
@@ -89,3 +157,9 @@ Or serve locally with Python:
 python3 -m http.server 8080
 ```
 Open `http://localhost:8080` in your browser.
+
+---
+
+## License
+
+[MIT](LICENSE)

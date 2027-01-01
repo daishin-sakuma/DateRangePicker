@@ -455,17 +455,20 @@ const createDateRangePicker = (() => {
 
     // Checks the trigger and panel, not the root, whose box also covers the empty space beside the trigger.
     // composedPath() still contains nodes that a re-render removed during this click.
-    document.addEventListener('click', (e) => {
+    const onDocumentClick = (e) => {
       const path = e.composedPath();
       if (state.isOpen && !path.includes(trigger) && !path.includes(panel)) close();
-    });
+    };
 
-    document.addEventListener('keydown', (e) => {
+    const onDocumentKeydown = (e) => {
       if (e.key === 'Escape' && state.isOpen) {
         e.preventDefault();
         close();
       }
-    });
+    };
+
+    document.addEventListener('click', onDocumentClick);
+    document.addEventListener('keydown', onDocumentKeydown);
 
     applyAppearance();
     render();
@@ -477,8 +480,24 @@ const createDateRangePicker = (() => {
       getRange: () => ({ ...state.range }),
       setOptions(next) {
         options = { ...options, ...next };
+        if (next.range) {
+          Object.assign(state, IDLE, { range: next.range });
+          updateValue();
+        }
         applyAppearance();
         render();
+      },
+      // Removes the picker and its document listeners, e.g. when a framework unmounts the element.
+      destroy() {
+        clearTimeout(closeTimer);
+        clearTimeout(leaveTimer);
+        document.removeEventListener('click', onDocumentClick);
+        document.removeEventListener('keydown', onDocumentKeydown);
+        root.replaceChildren();
+        root.classList.remove('picker');
+        root.style.colorScheme = '';
+        root.style.removeProperty('--radius');
+        root.style.removeProperty('--accent');
       }
     };
   };
@@ -486,3 +505,6 @@ const createDateRangePicker = (() => {
   create.defaults = Object.freeze({ ...DEFAULTS });
   return create;
 })();
+
+// Loaded with a <script> tag, createDateRangePicker is a global; bundlers and Node get it as the module.
+if (typeof module === 'object' && module.exports) module.exports = createDateRangePicker;

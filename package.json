@@ -1,0 +1,58 @@
+{
+  "name": "vanilla-date-range-picker",
+  "version": "1.6.0",
+  "description": "Lightweight vanilla JavaScript date range picker with zero dependencies: two-month calendar, range preview, endpoint re-editing, dark mode and full keyboard navigation.",
+  "keywords": [
+    "date-range-picker",
+    "daterangepicker",
+    "date range picker",
+    "date-picker",
+    "datepicker",
+    "range-picker",
+    "calendar",
+    "date",
+    "picker",
+    "vanilla-js",
+    "vanilla",
+    "javascript",
+    "no-dependencies",
+    "zero-dependency",
+    "lightweight",
+    "accessible",
+    "a11y",
+    "dark-mode",
+    "ui",
+    "component"
+  ],
+  "homepage": "https://daishin-sakuma.github.io/DateRangePicker/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/daishin-sakuma/DateRangePicker.git"
+  },
+  "bugs": {
+    "url": "https://github.com/daishin-sakuma/DateRangePicker/issues"
+  },
+  "license": "MIT",
+  "author": "Daishin Sakuma (https://github.com/daishin-sakuma)",
+  "main": "date-range-picker.js",
+  "types": "date-range-picker.d.ts",
+  "style": "date-range-picker.css",
+  "unpkg": "date-range-picker.js",
+  "jsdelivr": "date-range-picker.js",
+  "exports": {
+    ".": {
+      "types": "./date-range-picker.d.ts",
+      "default": "./date-range-picker.js"
+    },
+    "./date-range-picker.css": "./date-range-picker.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "date-range-picker.js",
+    "date-range-picker.css",
+    "date-range-picker.d.ts"
+  ],
+  "sideEffects": [
+    "*.css"
+  ]
+}

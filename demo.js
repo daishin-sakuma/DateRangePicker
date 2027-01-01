@@ -30,8 +30,8 @@ const toSnippet = (settings) => {
 
 const applySettings = () => {
   const settings = readSettings();
-  const { radius } = form.elements;
-  form.elements.radiusValue.value = radius.value === radius.max ? 'Full' : `${radius.value}px`;
+  const { radius, radiusValue } = form.elements;
+  radiusValue.value = radius.value === radius.max ? radiusValue.dataset.full ?? 'Full' : `${radius.value}px`;
   // The demo page follows the picker's theme so the preview matches.
   document.documentElement.style.colorScheme = settings.theme === 'auto' ? '' : settings.theme;
   code.textContent = toSnippet(settings);
@@ -52,6 +52,8 @@ form.addEventListener('input', (e) => {
 // The reset event fires before the fields change, so apply the defaults on the next tick.
 form.addEventListener('reset', () => setTimeout(() => picker.setOptions(applySettings())));
 
+// Translated pages supply their own labels through data attributes.
+const copyLabel = copyButton.ariaLabel;
 let copiedTimer = null;
 
 copyButton.addEventListener('click', async () => {
@@ -63,10 +65,10 @@ copyButton.addEventListener('click', async () => {
   }
   clearTimeout(copiedTimer);
   copyButton.classList.add('is-copied');
-  copyButton.ariaLabel = 'Copied';
+  copyButton.ariaLabel = copyButton.dataset.copied ?? 'Copied';
   copiedTimer = setTimeout(() => {
     copyButton.classList.remove('is-copied');
-    copyButton.ariaLabel = 'Copy code';
+    copyButton.ariaLabel = copyLabel;
   }, 1500);
 });
 

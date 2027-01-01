@@ -3,130 +3,370 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Date Range Picker</title>
+  <title>DateRangePicker – Lightweight Vanilla JS Date Range Picker</title>
+  <meta name="description" content="A free, open-source date range picker in vanilla JavaScript. Zero dependencies, about 5 kB gzipped, two-month calendar, dark mode and full keyboard support.">
+  <meta name="author" content="Daishin Sakuma">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#efefef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+
+  <link rel="canonical" href="https://daishin-sakuma.github.io/DateRangePicker/">
+  <link rel="alternate" hreflang="en" href="https://daishin-sakuma.github.io/DateRangePicker/">
+  <link rel="alternate" hreflang="ja" href="https://daishin-sakuma.github.io/DateRangePicker/ja/">
+  <link rel="alternate" hreflang="x-default" href="https://daishin-sakuma.github.io/DateRangePicker/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DateRangePicker">
+  <meta property="og:title" content="DateRangePicker – Lightweight Vanilla JS Date Range Picker">
+  <meta property="og:description" content="A free, open-source date range picker in vanilla JavaScript. Zero dependencies, about 5 kB gzipped, dark mode and full keyboard support.">
+  <meta property="og:url" content="https://daishin-sakuma.github.io/DateRangePicker/">
+  <meta property="og:image" content="https://daishin-sakuma.github.io/DateRangePicker/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="DateRangePicker showing a two-month calendar with a selected date range">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DateRangePicker – Lightweight Vanilla JS Date Range Picker">
+  <meta name="twitter:description" content="A free, open-source date range picker in vanilla JavaScript. Zero dependencies, about 5 kB gzipped, dark mode and full keyboard support.">
+  <meta name="twitter:image" content="https://daishin-sakuma.github.io/DateRangePicker/assets/og-image.png">
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap">
   <link rel="stylesheet" href="date-range-picker.css">
   <link rel="stylesheet" href="demo.css">
+
+  <!-- Run before the first paint, so the picker doesn't push the page down after it appears. -->
+  <script src="date-range-picker.js" defer blocking="render"></script>
+  <script src="demo.js" defer blocking="render"></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://daishin-sakuma.github.io/DateRangePicker/#website",
+        "url": "https://daishin-sakuma.github.io/DateRangePicker/",
+        "name": "DateRangePicker",
+        "inLanguage": ["en", "ja"]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://daishin-sakuma.github.io/DateRangePicker/#webpage",
+        "url": "https://daishin-sakuma.github.io/DateRangePicker/",
+        "name": "DateRangePicker – Lightweight Vanilla JS Date Range Picker",
+        "description": "A free, open-source date range picker in vanilla JavaScript. Zero dependencies, about 5 kB gzipped, two-month calendar, dark mode and full keyboard support.",
+        "inLanguage": "en",
+        "isPartOf": { "@id": "https://daishin-sakuma.github.io/DateRangePicker/#website" },
+        "about": { "@id": "https://daishin-sakuma.github.io/DateRangePicker/#software" },
+        "primaryImageOfPage": "https://daishin-sakuma.github.io/DateRangePicker/assets/og-image.png"
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://daishin-sakuma.github.io/DateRangePicker/#software",
+        "name": "DateRangePicker",
+        "description": "Lightweight vanilla JavaScript date range picker with zero dependencies: two-month calendar, range preview, endpoint re-editing, dark mode and full keyboard navigation.",
+        "url": "https://daishin-sakuma.github.io/DateRangePicker/",
+        "codeRepository": "https://github.com/daishin-sakuma/DateRangePicker",
+        "programmingLanguage": "JavaScript",
+        "runtimePlatform": "Web browser",
+        "version": "1.6.0",
+        "license": "https://opensource.org/licenses/MIT",
+        "isAccessibleForFree": true,
+        "image": "https://daishin-sakuma.github.io/DateRangePicker/assets/og-image.png",
+        "keywords": "date range picker, date picker, calendar, vanilla JavaScript, no dependencies, dark mode, accessibility",
+        "author": {
+          "@type": "Person",
+          "name": "Daishin Sakuma",
+          "url": "https://github.com/daishin-sakuma"
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
-  <div class="page">
-    <header class="page-header">
-      <h1 class="page-header__title">DateRangePicker</h1>
-      <a class="page-header__link" href="https://github.com/daishin-sakuma/DateRangePicker" target="_blank" rel="noopener">
-        GitHub
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
-      </a>
-    </header>
+  <main>
+    <div class="page">
+      <header class="page-header">
+        <div class="page-header__text">
+          <h1 class="page-header__title">DateRangePicker</h1>
+          <p class="page-header__tagline">A lightweight date range picker in vanilla JavaScript, with zero dependencies.</p>
+        </div>
+        <nav class="page-header__nav" aria-label="Site">
+          <a class="page-header__link" href="ja/" lang="ja" hreflang="ja">日本語</a>
+          <a class="page-header__link" href="https://github.com/daishin-sakuma/DateRangePicker" target="_blank" rel="noopener">
+            GitHub
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+          </a>
+        </nav>
+      </header>
 
-    <main class="demo">
-      <div id="picker"></div>
+      <div class="demo">
+        <div id="picker"></div>
 
-      <form class="settings" aria-label="Picker settings">
-        <header class="settings__header">
-          <h2 class="settings__title">Settings</h2>
-          <button class="text-button" type="reset">Reset</button>
-        </header>
-
-        <section class="settings__group" aria-labelledby="group-appearance">
-          <h3 class="settings__group-title" id="group-appearance">Appearance</h3>
-
-          <fieldset class="settings__field">
-            <legend class="settings__label">Theme</legend>
-            <div class="segmented">
-              <label><input type="radio" name="theme" value="auto" checked><span>Auto</span></label>
-              <label><input type="radio" name="theme" value="light"><span>Light</span></label>
-              <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
-            </div>
-          </fieldset>
-
-          <fieldset class="settings__field">
-            <legend class="settings__label">Key color</legend>
-            <div class="swatches">
-              <label class="swatch" style="--swatch: var(--color-text)"><input type="radio" name="accent" value="" checked><span class="sr-only">Mono</span></label>
-              <label class="swatch" style="--swatch: #2563eb"><input type="radio" name="accent" value="#2563eb"><span class="sr-only">Blue</span></label>
-              <label class="swatch" style="--swatch: #7c3aed"><input type="radio" name="accent" value="#7c3aed"><span class="sr-only">Violet</span></label>
-              <label class="swatch" style="--swatch: #16a34a"><input type="radio" name="accent" value="#16a34a"><span class="sr-only">Green</span></label>
-              <label class="swatch" style="--swatch: #ea580c"><input type="radio" name="accent" value="#ea580c"><span class="sr-only">Orange</span></label>
-              <label class="swatch" style="--swatch: #e11d48"><input type="radio" name="accent" value="#e11d48"><span class="sr-only">Rose</span></label>
-              <label class="swatch swatch--custom">
-                <input type="radio" name="accent" value="custom"><span class="sr-only">Custom</span>
-                <input type="color" name="customColor" value="#0891b2" aria-label="Custom color">
-              </label>
-            </div>
-          </fieldset>
-
-          <label class="settings__field">
-            <span class="settings__label">Corner radius <output name="radiusValue">8px</output></span>
-            <input class="slider" type="range" name="radius" min="0" max="20" value="8">
-          </label>
-
-          <label class="settings__row">
-            <span>Show calendar icon</span>
-            <input class="switch" type="checkbox" name="showIcon" role="switch" checked>
-          </label>
-        </section>
-
-        <section class="settings__group" aria-labelledby="group-calendar">
-          <h3 class="settings__group-title" id="group-calendar">Calendar</h3>
-
-          <fieldset class="settings__field">
-            <legend class="settings__label">Months</legend>
-            <div class="segmented">
-              <label><input type="radio" name="months" value="1"><span>1</span></label>
-              <label><input type="radio" name="months" value="2" checked><span>2</span></label>
-            </div>
-          </fieldset>
-
-          <fieldset class="settings__field">
-            <legend class="settings__label">Week starts on</legend>
-            <div class="segmented">
-              <label><input type="radio" name="weekStartsOn" value="0" checked><span>Sunday</span></label>
-              <label><input type="radio" name="weekStartsOn" value="1"><span>Monday</span></label>
-            </div>
-          </fieldset>
-        </section>
-
-        <section class="settings__group" aria-labelledby="group-behavior">
-          <h3 class="settings__group-title" id="group-behavior">Behavior</h3>
-
-          <fieldset class="settings__field">
-            <legend class="settings__label">Open the calendar on</legend>
-            <div class="segmented">
-              <label><input type="radio" name="openOnHover" value="false" checked><span>Click</span></label>
-              <label><input type="radio" name="openOnHover" value="true"><span>Hover</span></label>
-            </div>
-          </fieldset>
-
-          <fieldset class="settings__field">
-            <legend class="settings__label">Close the calendar</legend>
-            <label class="settings__row">
-              <span>After selecting a range</span>
-              <input class="switch" type="checkbox" name="autoClose" role="switch">
-            </label>
-            <label class="settings__row">
-              <span>When the mouse leaves</span>
-              <input class="switch" type="checkbox" name="closeOnLeave" role="switch">
-            </label>
-          </fieldset>
-        </section>
-
-        <section class="settings__group" aria-labelledby="group-code">
-          <header class="settings__group-header">
-            <h3 class="settings__group-title" id="group-code">Code</h3>
-            <button class="icon-button" type="button" data-copy aria-label="Copy code" title="Copy code">
-              <svg class="icon-button__copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75"/></svg>
-              <svg class="icon-button__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
-            </button>
+        <form class="settings" aria-label="Picker settings">
+          <header class="settings__header">
+            <h2 class="settings__title">Settings</h2>
+            <button class="text-button" type="reset">Reset</button>
           </header>
-          <pre class="code"><code></code></pre>
-        </section>
-      </form>
-    </main>
-  </div>
 
-  <script src="date-range-picker.js"></script>
-  <script src="demo.js"></script>
+          <section class="settings__group" aria-labelledby="group-appearance">
+            <h3 class="settings__group-title" id="group-appearance">Appearance</h3>
+
+            <fieldset class="settings__field">
+              <legend class="settings__label">Theme</legend>
+              <div class="segmented">
+                <label><input type="radio" name="theme" value="auto" checked><span>Auto</span></label>
+                <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+                <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="settings__field">
+              <legend class="settings__label">Key color</legend>
+              <div class="swatches">
+                <label class="swatch" style="--swatch: var(--color-text)"><input type="radio" name="accent" value="" checked><span class="sr-only">Mono</span></label>
+                <label class="swatch" style="--swatch: #2563eb"><input type="radio" name="accent" value="#2563eb"><span class="sr-only">Blue</span></label>
+                <label class="swatch" style="--swatch: #7c3aed"><input type="radio" name="accent" value="#7c3aed"><span class="sr-only">Violet</span></label>
+                <label class="swatch" style="--swatch: #16a34a"><input type="radio" name="accent" value="#16a34a"><span class="sr-only">Green</span></label>
+                <label class="swatch" style="--swatch: #ea580c"><input type="radio" name="accent" value="#ea580c"><span class="sr-only">Orange</span></label>
+                <label class="swatch" style="--swatch: #e11d48"><input type="radio" name="accent" value="#e11d48"><span class="sr-only">Rose</span></label>
+                <label class="swatch swatch--custom">
+                  <input type="radio" name="accent" value="custom"><span class="sr-only">Custom</span>
+                  <input type="color" name="customColor" value="#0891b2" aria-label="Custom color">
+                </label>
+              </div>
+            </fieldset>
+
+            <label class="settings__field">
+              <span class="settings__label">Corner radius <output name="radiusValue">8px</output></span>
+              <input class="slider" type="range" name="radius" min="0" max="20" value="8">
+            </label>
+
+            <label class="settings__row">
+              <span>Show calendar icon</span>
+              <input class="switch" type="checkbox" name="showIcon" role="switch" checked>
+            </label>
+          </section>
+
+          <section class="settings__group" aria-labelledby="group-calendar">
+            <h3 class="settings__group-title" id="group-calendar">Calendar</h3>
+
+            <fieldset class="settings__field">
+              <legend class="settings__label">Months</legend>
+              <div class="segmented">
+                <label><input type="radio" name="months" value="1"><span>1</span></label>
+                <label><input type="radio" name="months" value="2" checked><span>2</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="settings__field">
+              <legend class="settings__label">Week starts on</legend>
+              <div class="segmented">
+                <label><input type="radio" name="weekStartsOn" value="0" checked><span>Sunday</span></label>
+                <label><input type="radio" name="weekStartsOn" value="1"><span>Monday</span></label>
+              </div>
+            </fieldset>
+          </section>
+
+          <section class="settings__group" aria-labelledby="group-behavior">
+            <h3 class="settings__group-title" id="group-behavior">Behavior</h3>
+
+            <fieldset class="settings__field">
+              <legend class="settings__label">Open the calendar on</legend>
+              <div class="segmented">
+                <label><input type="radio" name="openOnHover" value="false" checked><span>Click</span></label>
+                <label><input type="radio" name="openOnHover" value="true"><span>Hover</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="settings__field">
+              <legend class="settings__label">Close the calendar</legend>
+              <label class="settings__row">
+                <span>After selecting a range</span>
+                <input class="switch" type="checkbox" name="autoClose" role="switch">
+              </label>
+              <label class="settings__row">
+                <span>When the mouse leaves</span>
+                <input class="switch" type="checkbox" name="closeOnLeave" role="switch">
+              </label>
+            </fieldset>
+          </section>
+
+          <section class="settings__group" aria-labelledby="group-code">
+            <header class="settings__group-header">
+              <h3 class="settings__group-title" id="group-code">Code</h3>
+              <button class="icon-button" type="button" data-copy aria-label="Copy code" title="Copy code">
+                <svg class="icon-button__copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75"/></svg>
+                <svg class="icon-button__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+              </button>
+            </header>
+            <pre class="code"><code></code></pre>
+          </section>
+        </form>
+      </div>
+    </div>
+
+    <article class="docs">
+      <section id="about">
+        <h2>A vanilla JavaScript date range picker with zero dependencies</h2>
+        <p>DateRangePicker is a free, open-source date range picker for the web. It is written in plain JavaScript and CSS, so it needs no jQuery, no Moment.js and no framework, and it weighs about 5&nbsp;kB minified and gzipped (3.4&nbsp;kB of JavaScript and 1.6&nbsp;kB of CSS).</p>
+        <p>Try it above. Every control in the settings panel maps to one option, and the Code box shows the exact call to copy into your page.</p>
+      </section>
+
+      <section id="features">
+        <h2>Features</h2>
+        <ul>
+          <li><strong>Two-month calendar.</strong> Two consecutive months side by side, or a single month. On narrow screens the months stack vertically.</li>
+          <li><strong>Live range preview.</strong> The range follows the pointer after the first click, and the second click commits it.</li>
+          <li><strong>Re-edit either end.</strong> Click the start or end date to move just that end while the other stays fixed.</li>
+          <li><strong>Light and dark themes.</strong> Follows the operating system setting by default, or pin it to light or dark.</li>
+          <li><strong>One accent color.</strong> Pass any CSS color and every selection shade is derived from it.</li>
+          <li><strong>Keyboard and screen reader support.</strong> Arrow keys, Home, End, Page Up and Page Down move through the calendar, and each day has a full spoken label.</li>
+          <li><strong>No build step.</strong> One JavaScript file and one CSS file. TypeScript types are included.</li>
+        </ul>
+      </section>
+
+      <section id="installation">
+        <h2>Installation</h2>
+        <p>Load the two files from the jsDelivr CDN:</p>
+        <pre class="code"><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/daishin-sakuma/DateRangePicker@v1.6.0/date-range-picker.css"&gt;
+&lt;script src="https://cdn.jsdelivr.net/gh/daishin-sakuma/DateRangePicker@v1.6.0/date-range-picker.js"&gt;&lt;/script&gt;</code></pre>
+        <p>Or download <code>date-range-picker.js</code> and <code>date-range-picker.css</code> from the <a href="https://github.com/daishin-sakuma/DateRangePicker">GitHub repository</a> and serve them with your site.</p>
+      </section>
+
+      <section id="usage">
+        <h2>Quick start</h2>
+        <p>Add an empty element, then call <code>createDateRangePicker</code> with it:</p>
+        <pre class="code"><code>&lt;div id="picker"&gt;&lt;/div&gt;
+
+&lt;script&gt;
+  const picker = createDateRangePicker(document.getElementById('picker'), {
+    range: { start: new Date(2026, 10, 3), end: new Date(2026, 11, 10) },
+    accentColor: '#2563eb',
+    onChange: ({ start, end }) =&gt; console.log(start, end)
+  });
+&lt;/script&gt;</code></pre>
+        <p><code>start</code> and <code>end</code> are JavaScript <code>Date</code> objects. <code>onChange</code> runs each time a range is committed, and <code>picker.getRange()</code> returns the current range at any time.</p>
+      </section>
+
+      <section id="options">
+        <h2>Options</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>range</code></td><td><code>{ start: null, end: null }</code></td><td>The selected range</td></tr>
+              <tr><td><code>accentColor</code></td><td><code>null</code></td><td>Any CSS color for the selection; <code>null</code> keeps it monochrome</td></tr>
+              <tr><td><code>theme</code></td><td><code>'auto'</code></td><td><code>'auto'</code> follows the OS light or dark setting; <code>'light'</code> or <code>'dark'</code> pins it</td></tr>
+              <tr><td><code>months</code></td><td><code>2</code></td><td>Months shown side by side: <code>1</code> or <code>2</code></td></tr>
+              <tr><td><code>weekStartsOn</code></td><td><code>0</code></td><td><code>0</code> for Sunday, <code>1</code> for Monday</td></tr>
+              <tr><td><code>radius</code></td><td><code>8</code></td><td>Corner radius in px; <code>20</code> or more makes days fully round</td></tr>
+              <tr><td><code>showIcon</code></td><td><code>true</code></td><td>Show the calendar icon in the trigger</td></tr>
+              <tr><td><code>openOnHover</code></td><td><code>false</code></td><td>Open the calendar when the mouse moves onto the trigger</td></tr>
+              <tr><td><code>closeOnLeave</code></td><td><code>false</code></td><td>Close the calendar when the mouse leaves it</td></tr>
+              <tr><td><code>autoClose</code></td><td><code>false</code></td><td>Close the calendar once a range is committed</td></tr>
+              <tr><td><code>onChange</code></td><td><code>() =&gt; {}</code></td><td>Called with <code>{ start, end }</code> when a range is committed</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="methods">
+        <h2>Methods</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th scope="col">Method</th><th scope="col">Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>open()</code></td><td>Opens the calendar</td></tr>
+              <tr><td><code>close()</code></td><td>Closes the calendar; a selection in progress is cancelled</td></tr>
+              <tr><td><code>getRange()</code></td><td>Returns the current <code>{ start, end }</code></td></tr>
+              <tr><td><code>setOptions(options)</code></td><td>Changes any options, including <code>range</code>, and re-renders</td></tr>
+              <tr><td><code>destroy()</code></td><td>Removes the picker and its event listeners</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="keyboard">
+        <h2>Keyboard shortcuts</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th scope="col">Key</th><th scope="col">Action</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><kbd>Enter</kbd>, <kbd>Space</kbd> or <kbd>↓</kbd> on the trigger</td><td>Open the calendar and focus a day</td></tr>
+              <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous or next day</td></tr>
+              <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Previous or next week</td></tr>
+              <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>First or last day of the week</td></tr>
+              <tr><td><kbd>Page Up</kbd> <kbd>Page Down</kbd></td><td>Previous or next month</td></tr>
+              <tr><td><kbd>Enter</kbd> or <kbd>Space</kbd> on a day</td><td>Select the day</td></tr>
+              <tr><td><kbd>Esc</kbd></td><td>Close the calendar and return focus to the trigger</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="frameworks">
+        <h2>Use with React, Vue or Svelte</h2>
+        <p>DateRangePicker attaches to a DOM element, so it works inside any framework. Create it when the element mounts and call <code>destroy()</code> when it unmounts. In React:</p>
+        <pre class="code"><code>import { useEffect, useRef } from 'react';
+
+function DateRangeField({ onChange }) {
+  const ref = useRef(null);
+
+  useEffect(() =&gt; {
+    const picker = createDateRangePicker(ref.current, { onChange });
+    return () =&gt; picker.destroy();
+  }, []);
+
+  return &lt;div ref={ref} /&gt;;
+}</code></pre>
+      </section>
+
+      <section id="browser-support">
+        <h2>Browser support</h2>
+        <p>DateRangePicker runs in current versions of Chrome, Edge, Firefox and Safari. Its styles use the CSS <code>light-dark()</code> and <code>color-mix()</code> functions, so it needs Chrome or Edge 123, Firefox 120, Safari 17.5, or newer.</p>
+      </section>
+
+      <section id="faq">
+        <h2>Frequently asked questions</h2>
+
+        <h3>Does it need jQuery or Moment.js?</h3>
+        <p>No. DateRangePicker has no dependencies. It uses the browser's built-in <code>Date</code> and <code>Intl</code> APIs.</p>
+
+        <h3>How do I get the selected dates?</h3>
+        <p>Pass an <code>onChange</code> function to receive <code>{ start, end }</code> each time a range is committed, or call <code>picker.getRange()</code>. Both values are <code>Date</code> objects.</p>
+
+        <h3>How do I change the color or turn on dark mode?</h3>
+        <p>Set <code>accentColor</code> to any CSS color, and set <code>theme</code> to <code>'dark'</code>. With the default <code>'auto'</code>, the picker follows the visitor's operating system.</p>
+
+        <h3>Can it show a single month, or start the week on Monday?</h3>
+        <p>Yes. Set <code>months: 1</code> for a single month and <code>weekStartsOn: 1</code> for Monday.</p>
+
+        <h3>Which languages does the calendar support?</h3>
+        <p>Month names, weekdays and labels are in English for now.</p>
+
+        <h3>Is it free for commercial use?</h3>
+        <p>Yes. DateRangePicker is released under the <a href="https://github.com/daishin-sakuma/DateRangePicker/blob/main/LICENSE">MIT License</a>.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>MIT License · © 2026 Daishin Sakuma · <a href="https://github.com/daishin-sakuma/DateRangePicker">Source on GitHub</a> · <a href="https://github.com/daishin-sakuma/DateRangePicker/issues">Report an issue</a></p>
+  </footer>
 </body>
 </html>
