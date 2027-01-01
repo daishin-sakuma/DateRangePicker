@@ -1,6 +1,6 @@
 {
   "name": "vanilla-date-range-picker",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Lightweight vanilla JavaScript date range picker with zero dependencies: two-month calendar, range preview, endpoint re-editing, localization, dark mode and full keyboard navigation.",
   "keywords": [
     "date-range-picker",
@@ -56,5 +56,13 @@
   ],
   "sideEffects": [
     "*.css"
-  ]
+  ],
+  "scripts": {
+    "test": "node scripts/release-check.js && playwright test",
+    "release:check": "node scripts/release-check.js",
+    "release:sync": "node scripts/release-check.js --write"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.0"
+  }
 }
