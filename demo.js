@@ -19,11 +19,14 @@ const readSettings = () => {
   };
 };
 
-// Only options that differ from the defaults, ready to paste into an app.
+// A value as it is written in source code. Strings are escaped, so free text cannot break out of the quotes.
+const toSource = (value) => (typeof value === 'string' ? `'${value.replace(/[\\']/g, '\\$&')}'` : String(value));
+
+// Only options that differ from the defaults, ready to paste into an app. The demo's sample dates are left out.
 const toSnippet = (settings) => {
   const lines = Object.entries(settings)
     .filter(([key, value]) => value !== createDateRangePicker.defaults[key])
-    .map(([key, value]) => `  ${key}: ${typeof value === 'string' ? `'${value}'` : value}`);
+    .map(([key, value]) => `  ${key}: ${toSource(value)}`);
   return lines.length
     ? `createDateRangePicker(element, {\n${lines.join(',\n')}\n});`
     : 'createDateRangePicker(element);';

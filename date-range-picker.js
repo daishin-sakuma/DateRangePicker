@@ -5,8 +5,9 @@
  *   picker.setOptions({ autoClose: true });
  */
 const createDateRangePicker = (() => {
-  const DEFAULTS = {
-    range: { start: null, end: null },
+  // Frozen all the way down: every picker starts from these, so none of them may change.
+  const DEFAULTS = Object.freeze({
+    range: Object.freeze({ start: null, end: null }),
     accentColor: null,   // Any CSS color for the selection; null keeps it monochrome.
     autoClose: false,    // Close the dropdown once the second click commits a range.
     openOnHover: false,  // Open the dropdown when the mouse moves onto the trigger.
@@ -17,9 +18,9 @@ const createDateRangePicker = (() => {
     theme: 'auto',       // 'auto' follows the OS setting; 'light' or 'dark' pins it.
     showIcon: true,      // Show the calendar icon at the left of the trigger.
     locale: 'en-US',     // Language tag for month names, weekdays and the date format.
-    labels: {},          // Overrides for the interface text in LABELS.
+    labels: Object.freeze({}), // Overrides for the interface text in LABELS.
     onChange: () => {}
-  };
+  });
 
   // Interface text by language. Other languages start from English; the labels option translates them.
   const LABELS = {
@@ -41,11 +42,12 @@ const createDateRangePicker = (() => {
 
   const AUTO_CLOSE_MS = 250;
   const LEAVE_CLOSE_MS = 200; // Lets the mouse cross the gap between trigger and calendar.
+  const MIN_YEAR = 1000;      // Four-digit years keep the date keys below sortable.
+  const MAX_YEAR = 9999;
+  const MIN_MONTH = MIN_YEAR * 12;
+  const MAX_MONTH = MAX_YEAR * 12 + 11;
 
   // Heroicons (outline, 24px): https://heroicons.com
-  const icon = (path, className = '') =>
-    `<svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="${path}"/></svg>`;
-
   const ICONS = {
     calendar: 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5',
     chevronDown: 'm19.5 8.25-7.5 7.5-7.5-7.5',
@@ -58,6 +60,24 @@ const createDateRangePicker = (() => {
     [1]: { label: 'nextMonth', icon: ICONS.chevronRight }
   };
 
+  // ---------------------------------------------------------------------------
+  // Elements
+  // ---------------------------------------------------------------------------
+
+  const h = (tag, className, props = {}) => Object.assign(document.createElement(tag), { className, ...props });
+
+  const svg = (tag, attributes) => {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    return element;
+  };
+
+  // Built node by node, not from an HTML string, so pages that enforce Trusted Types can use the picker.
+  const icon = (d, className = '') => {
+    const element = svg('svg', { class: className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', 'aria-hidden': 'true' });
+    element.append(svg('path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', d }));
+    return element;
+  };
 
   // ---------------------------------------------------------------------------
   // Dates
@@ -88,14 +108,108 @@ const createDateRangePicker = (() => {
 
   const orderedRange = (a, b) => (toKey(a) <= toKey(b) ? { start: a, end: b } : { start: b, end: a });
 
-  const h = (tag, className, props = {}) => Object.assign(document.createElement(tag), { className, ...props });
+  // A new Date at local midnight. Dates are copied wherever they enter or leave the picker,
+  // so nothing outside can change its state by mutating one.
+  const copyDay = (d) => d && new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const copyRange = ({ start, end }) => ({ start: copyDay(start), end: copyDay(end) });
+
+  // ---------------------------------------------------------------------------
+  // Options
+  // ---------------------------------------------------------------------------
+
+  const fail = (ErrorType, message) => {
+    throw new ErrorType(`createDateRangePicker: ${message}`);
+  };
+
+  const VALID = {
+    accentColor: [(v) => v === null || typeof v === 'string', 'a CSS color or null'],
+    months: [(v) => v === 1 || v === 2, '1 or 2'],
+    weekStartsOn: [(v) => v === 0 || v === 1, '0 or 1'],
+    radius: [(v) => Number.isFinite(v) && v >= 0, 'a number of pixels, 0 or more'],
+    theme: [(v) => ['auto', 'light', 'dark'].includes(v), "'auto', 'light' or 'dark'"],
+    locale: [(v) => typeof v === 'string', 'a language tag such as "en-US"'],
+    labels: [(v) => v !== null && typeof v === 'object', 'an object'],
+    onChange: [(v) => typeof v === 'function', 'a function']
+  };
+
+  // Merges `next` over `current` and checks the result. Options left undefined keep their current value.
+  const mergeOptions = (current, next) => {
+    if (next != null && typeof next !== 'object') fail(TypeError, 'options must be an object');
+    const options = { ...current };
+    for (const [key, value] of Object.entries(next ?? {})) {
+      if (value !== undefined && key !== 'range') options[key] = value;
+    }
+    for (const [key, [isValid, expected]] of Object.entries(VALID)) {
+      if (!isValid(options[key])) fail(TypeError, `${key} must be ${expected}`);
+    }
+    return options;
+  };
+
+  const checkedDay = (value, name) => {
+    if (value == null) return null;
+    const isDate = Object.prototype.toString.call(value) === '[object Date]';
+    if (!isDate || Number.isNaN(value.getTime())) fail(TypeError, `range.${name} must be a valid Date or null`);
+    const year = value.getFullYear();
+    if (year < MIN_YEAR || year > MAX_YEAR) fail(RangeError, `range.${name} must be in the years ${MIN_YEAR} to ${MAX_YEAR}`);
+    return copyDay(value);
+  };
+
+  // Copies the dates and puts them in order. A date given alone, as either end, becomes the start.
+  const checkedRange = (range) => {
+    if (range === null || typeof range !== 'object') fail(TypeError, 'range must be an object with start and end');
+    const start = checkedDay(range.start, 'start');
+    const end = checkedDay(range.end, 'end');
+    return start && end ? orderedRange(start, end) : { start: start ?? end, end: null };
+  };
+
+  // Formatters and interface text for a locale. Throws a RangeError for a tag Intl does not accept.
+  const createLocale = ({ locale, labels }) => {
+    const { language } = new Intl.Locale(locale);
+    // Days are laid out by Gregorian months, so every formatter uses that calendar whatever the tag asks for.
+    const formatter = (format) => new Intl.DateTimeFormat(locale, { calendar: 'gregory', ...format });
+    const weekday = formatter({ weekday: 'short' });
+    const dayNumber = new Intl.NumberFormat(locale, { useGrouping: false });
+
+    return {
+      labels: { ...LABELS.en, ...LABELS[language], ...labels },
+      // The locale's own medium date, so a single day and a range are written the same way.
+      date: formatter({ dateStyle: 'medium' }),
+      month: formatter({ year: 'numeric', month: 'long' }),
+      day: formatter({ weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
+      // Day cells use the locale's digits, like the dates read out for them.
+      dayNumber: (date) => dayNumber.format(date.getDate()),
+      // January 1, 2023 was a Sunday. English keeps its two-letter names: Su, Mo, Tu…
+      weekdays: Array.from({ length: 7 }, (_, i) => {
+        const name = weekday.format(new Date(2023, 0, 1 + i));
+        return language === 'en' ? name.slice(0, 2) : name;
+      })
+    };
+  };
 
   // ---------------------------------------------------------------------------
   // Picker instance
   // ---------------------------------------------------------------------------
 
-  const create = (root, initialOptions = {}) => {
-    let options = { ...DEFAULTS, ...initialOptions };
+  const pickers = new WeakMap(); // Element → its picker, so creating a second one replaces the first.
+
+  const create = (root, initialOptions) => {
+    // Everything that can throw runs first, so a bad argument leaves the page untouched.
+    if (root?.nodeType !== 1) fail(TypeError, 'the first argument must be an element');
+    let options = mergeOptions(DEFAULTS, initialOptions);
+    let locale = createLocale(options);
+    const initialRange = checkedRange(initialOptions?.range ?? DEFAULTS.range);
+
+    pickers.get(root)?.destroy();
+
+    // What destroy() puts back.
+    const original = {
+      children: [...root.childNodes],
+      hadClass: root.classList.contains('picker'),
+      lang: root.getAttribute('lang'),
+      colorScheme: root.style.colorScheme,
+      radius: root.style.getPropertyValue('--radius'),
+      accent: root.style.getPropertyValue('--accent')
+    };
 
     const IDLE = {
       selecting: false,
@@ -109,59 +223,32 @@ const createDateRangePicker = (() => {
     const state = {
       ...IDLE,
       isOpen: false,
-      range: options.range,
-      viewMonth: monthIndex(options.range.start ?? new Date()), // First month shown.
+      range: initialRange,
+      viewMonth: monthIndex(initialRange.start ?? new Date()), // First month shown.
       focusDate: null // Day that receives the single Tab stop.
     };
 
     let closeTimer = null;
     let leaveTimer = null;
     let openedByHover = false;
+    let destroyed = false;
 
     const trigger = h('button', 'picker__trigger', { type: 'button', ariaHasPopup: 'dialog', ariaExpanded: 'false' });
-    trigger.innerHTML = `${icon(ICONS.calendar, 'picker__icon')}<span class="picker__value"></span>${icon(ICONS.chevronDown, 'picker__chevron')}`;
-    const triggerIcon = trigger.querySelector('.picker__icon');
-    const valueText = trigger.querySelector('.picker__value');
-    const panel = h('div', 'picker__panel', { role: 'dialog' });
-    root.classList.add('picker');
-    root.replaceChildren(trigger, panel);
+    const triggerIcon = icon(ICONS.calendar, 'picker__icon');
+    const valueText = h('span', 'picker__value');
+    trigger.append(triggerIcon, valueText, icon(ICONS.chevronDown, 'picker__chevron'));
 
-    // -------------------------------------------------------------------------
-    // Locale
-    // -------------------------------------------------------------------------
+    // The two month buttons stay in place while the months between them are rebuilt.
+    const navButtons = [-1, 1].map((step) => {
+      const button = h('button', 'picker__nav', { type: 'button' });
+      button.dataset.step = step;
+      button.append(icon(NAV[step].icon));
+      return button;
+    });
 
-    let locale; // Formatters and interface text for options.locale.
-
-    const applyLocale = () => {
-      const { language } = new Intl.Locale(options.locale);
-      const formatter = (format) => new Intl.DateTimeFormat(options.locale, format);
-      const weekday = formatter({ weekday: 'short' });
-
-      locale = {
-        labels: { ...LABELS.en, ...LABELS[language], ...options.labels },
-        // The locale's own medium date, so a single day and a range are written the same way.
-        date: formatter({ dateStyle: 'medium' }),
-        month: formatter({ year: 'numeric', month: 'long' }),
-        day: formatter({ weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
-        // January 1, 2023 was a Sunday. English keeps its two-letter names: Su, Mo, Tu…
-        weekdays: Array.from({ length: 7 }, (_, i) => {
-          const name = weekday.format(new Date(2023, 0, 1 + i));
-          return language === 'en' ? name.slice(0, 2) : name;
-        })
-      };
-
-      root.lang = options.locale;
-      panel.ariaLabel = locale.labels.calendar;
-    };
-
-    // English: "Nov 3, 2026" · "Nov 3 – 10, 2026" · "Nov 3 – Dec 10, 2026" · "Dec 30, 2026 – Jan 2, 2027"
-    // Japanese: "2026/11/03" · "2026/11/03～2026/12/10"
-    // Intl puts thin spaces around the dash; regular ones match the rest of the text.
-    const formatRange = ({ start, end }) => {
-      if (!start) return locale.labels.placeholder;
-      if (!end) return `${locale.date.format(start)} –`;
-      return locale.date.formatRange(start, end).replace(/\u2009/g, ' ');
-    };
+    // Inert while closed: nothing inside can be focused or clicked.
+    const panel = h('div', 'picker__panel', { role: 'dialog', inert: true });
+    panel.append(...navButtons);
 
     // Weekday column of a date (0–6), relative to the configured first day of the week.
     const column = (d) => (d.getDay() - options.weekStartsOn + 7) % 7;
@@ -179,21 +266,8 @@ const createDateRangePicker = (() => {
     // Rendering
     // -------------------------------------------------------------------------
 
-    const createNavButton = (step) => {
-      const { icon: path } = NAV[step];
-      const label = locale.labels[NAV[step].label];
-      const button = h('button', 'month__nav', {
-        type: 'button',
-        title: label,
-        ariaLabel: label,
-        innerHTML: icon(path)
-      });
-      button.dataset.step = step;
-      return button;
-    };
-
     const createDay = (date, month, col) => {
-      const label = h('span', 'day__label', { textContent: date.getDate() });
+      const label = h('span', 'day__label', { textContent: locale.dayNumber(date) });
 
       if (date.getMonth() !== month) {
         const day = h('div', 'day day--outside', { ariaHidden: 'true' });
@@ -201,11 +275,7 @@ const createDateRangePicker = (() => {
         return day;
       }
 
-      const day = h('button', 'day', {
-        type: 'button',
-        tabIndex: -1,
-        ariaLabel: locale.day.format(date)
-      });
+      const day = h('button', 'day', { type: 'button', tabIndex: -1, ariaLabel: locale.day.format(date) });
       day.dataset.date = toKey(date);
       day.classList.toggle('day--edge-start', col === 0 || date.getDate() === 1);
       day.classList.toggle('day--edge-end', col === 6 || addDays(date, 1).getMonth() !== month);
@@ -220,11 +290,7 @@ const createDateRangePicker = (() => {
       const slots = offset + daysInMonth > 35 ? 42 : 35;
 
       const header = h('div', 'month__header');
-      header.append(
-        createNavButton(-1),
-        h('h2', 'month__title', { textContent: locale.month.format(first) }),
-        createNavButton(1)
-      );
+      header.append(h('h2', 'month__title', { textContent: locale.month.format(first) }));
 
       const weekdays = h('div', 'month__weekdays');
       weekdays.append(...Array.from({ length: 7 }, (_, i) =>
@@ -242,6 +308,7 @@ const createDateRangePicker = (() => {
     };
 
     const dayButtons = () => panel.querySelectorAll('.day[data-date]');
+    const tabStop = () => panel.querySelector('.day[tabindex="0"]');
 
     // Hovering the endpoint being re-edited keeps the saved range on screen.
     const previewRange = (date) =>
@@ -255,6 +322,10 @@ const createDateRangePicker = (() => {
       const connected = isConnected(range);
       const editable = !state.selecting && state.range.end ? [toKey(state.range.start), toKey(state.range.end)] : [];
 
+      // aria-pressed follows what is selected, not the preview under the pointer.
+      const selectedStart = toKey(state.range.start);
+      const selectedEnd = toKey(state.range.end) || selectedStart;
+
       for (const day of dayButtons()) {
         const key = day.dataset.date;
         const isStart = key === startKey;
@@ -265,7 +336,7 @@ const createDateRangePicker = (() => {
         day.classList.toggle('is-between', key > startKey && key < endKey);
         day.classList.toggle('is-connected', connected && (isStart || isEnd));
         day.classList.toggle('is-editable', editable.includes(key));
-        day.ariaPressed = String(!!startKey && key >= startKey && key <= endKey);
+        day.ariaPressed = String(!!selectedStart && key >= selectedStart && key <= selectedEnd);
       }
     };
 
@@ -277,9 +348,23 @@ const createDateRangePicker = (() => {
     };
 
     const render = () => {
-      panel.replaceChildren(...Array.from({ length: options.months }, (_, i) => createMonth(state.viewMonth + i)));
+      // The months on screen never leave the supported years.
+      state.viewMonth = Math.min(Math.max(state.viewMonth, MIN_MONTH), MAX_MONTH - (options.months - 1));
+      // The days are replaced, so focus on one of them moves to the new tab stop instead of being lost.
+      const hadFocus = panel.contains(document.activeElement) && !navButtons.includes(document.activeElement);
+      for (const month of panel.querySelectorAll('.month')) month.remove();
+      panel.append(...Array.from({ length: options.months }, (_, i) => createMonth(state.viewMonth + i)));
       paintRange();
       updateTabStop();
+      if (hadFocus) tabStop().focus();
+    };
+
+    // "Nov 3, 2026" · "Nov 3 – 10, 2026" · "Nov 3 – Dec 10, 2026" in English, "2026/11/03～2026/12/10" in Japanese.
+    // Intl puts thin spaces around the dash; regular ones match the rest of the text.
+    const formatRange = ({ start, end }) => {
+      if (!start) return locale.labels.placeholder;
+      if (!end) return `${locale.date.format(start)} –`;
+      return locale.date.formatRange(start, end).replace(/\u2009/g, ' ');
     };
 
     const updateValue = () => {
@@ -288,11 +373,25 @@ const createDateRangePicker = (() => {
       trigger.ariaLabel = `${locale.labels.dateRange}: ${text}`;
     };
 
+    const applyLabels = () => {
+      root.lang = options.locale;
+      panel.ariaLabel = locale.labels.calendar;
+      for (const button of navButtons) {
+        const label = locale.labels[NAV[button.dataset.step].label];
+        Object.assign(button, { title: label, ariaLabel: label });
+      }
+    };
+
+    const setStyle = (property, value) => {
+      if (value) root.style.setProperty(property, value);
+      else root.style.removeProperty(property);
+    };
+
     const applyAppearance = () => {
       root.style.colorScheme = options.theme === 'auto' ? '' : options.theme;
-      root.style.setProperty('--radius', `${options.radius}px`);
-      if (options.accentColor) root.style.setProperty('--accent', options.accentColor);
-      else root.style.removeProperty('--accent');
+      setStyle('--radius', `${options.radius}px`);
+      // Anything that is not a color falls back to the monochrome default.
+      setStyle('--accent', options.accentColor && CSS.supports('color', options.accentColor) ? options.accentColor : '');
       triggerIcon.style.display = options.showIcon ? '' : 'none';
     };
 
@@ -310,22 +409,26 @@ const createDateRangePicker = (() => {
       clearTimeout(leaveTimer);
       openedByHover = false;
       state.isOpen = isOpen;
+      panel.inert = !isOpen;
       panel.classList.toggle('is-open', isOpen);
       trigger.ariaExpanded = String(isOpen);
     };
 
     const open = (focusCalendar = false) => {
+      if (destroyed) return;
       setOpen(true);
       if (state.range.start) state.viewMonth = monthIndex(state.range.start);
       state.focusDate = null;
       render();
-      if (focusCalendar) panel.querySelector('.day[tabindex="0"]')?.focus();
+      if (focusCalendar) tabStop().focus();
     };
 
     const close = () => {
+      if (destroyed) return;
+      // Focus moves out before the panel turns inert, or the browser would drop it on <body>.
+      if (panel.contains(document.activeElement)) trigger.focus();
       setOpen(false);
       if (state.selecting) commit(state.savedRange);
-      if (panel.contains(document.activeElement)) trigger.focus();
     };
 
     // -------------------------------------------------------------------------
@@ -350,20 +453,38 @@ const createDateRangePicker = (() => {
       updateValue();
     };
 
+    const notify = () => {
+      // The close is scheduled first, so onChange can still cancel it: by reopening the picker,
+      // turning autoClose off, or destroying it.
+      if (options.autoClose) closeTimer = setTimeout(close, AUTO_CLOSE_MS);
+      options.onChange(copyRange(state.range));
+    };
+
     const selectDate = (date) => {
       if (state.selecting) {
-        // Clicking the edited endpoint again without moving away selects just that day.
-        const single = isSameDay(date, state.editOrigin) && !state.pointerMoved;
-        commit(single ? { start: date, end: date } : previewRange(date));
-        options.onChange(state.range);
-        if (options.autoClose) closeTimer = setTimeout(close, AUTO_CLOSE_MS);
+        const onOrigin = isSameDay(date, state.editOrigin);
+        // Back on the endpoint being re-edited after moving away: the edit is cancelled, and nothing changed.
+        if (onOrigin && state.pointerMoved) {
+          commit(state.savedRange);
+          return;
+        }
+        // Clicking that endpoint again without moving away selects just that day.
+        commit(onOrigin ? { start: date, end: copyDay(date) } : orderedRange(state.anchor, date));
+        notify();
         return;
       }
 
       const { start, end } = state.range;
-      if (end && isSameDay(date, start)) {
+      if (start && !end) {
+        // A range that only has a start is waiting for its end.
+        beginSelection(start);
+        selectDate(date);
+        return;
+      }
+
+      if (isSameDay(date, start)) {
         beginSelection(end, date);
-      } else if (end && isSameDay(date, end)) {
+      } else if (isSameDay(date, end)) {
         beginSelection(start, date);
       } else {
         beginSelection(date);
@@ -373,14 +494,19 @@ const createDateRangePicker = (() => {
       paintRange();
     };
 
+    // Leaving the endpoint being re-edited, for another day or for anywhere else, counts as moving away.
+    const trackMove = (date) => {
+      if (state.editOrigin && !isSameDay(date, state.editOrigin)) state.pointerMoved = true;
+    };
+
     const previewTo = (date) => {
       if (!state.selecting || isSameDay(date, state.hoverDate)) return;
-      if (state.editOrigin && !isSameDay(date, state.editOrigin)) state.pointerMoved = true;
       state.hoverDate = date;
       paintRange();
     };
 
     const moveFocus = (date) => {
+      if (monthIndex(date) < MIN_MONTH || monthIndex(date) > MAX_MONTH) return;
       state.focusDate = date;
       if (isVisible(date)) {
         updateTabStop();
@@ -388,21 +514,7 @@ const createDateRangePicker = (() => {
         const offset = monthIndex(date) - state.viewMonth;
         showMonth(state.viewMonth + (offset < 0 ? offset : offset - (options.months - 1)));
       }
-      panel.querySelector(`[data-date="${toKey(date)}"]`)?.focus();
-    };
-
-    const navigate = (button) => {
-      const { step } = button.dataset;
-      const hadFocus = button === document.activeElement;
-      state.focusDate = null;
-      showMonth(state.viewMonth + Number(step));
-
-      // The re-render replaced the button; hand focus to the visible one with the same step.
-      if (hadFocus) {
-        [...panel.querySelectorAll(`.month__nav[data-step="${step}"]`)]
-          .find((b) => b.checkVisibility({ visibilityProperty: true }))
-          ?.focus();
-      }
+      tabStop().focus();
     };
 
     // -------------------------------------------------------------------------
@@ -423,19 +535,26 @@ const createDateRangePicker = (() => {
     const dayFrom = (e) => e.target.closest('.day[data-date]');
 
     panel.addEventListener('click', (e) => {
-      const nav = e.target.closest('.month__nav');
+      const nav = e.target.closest('.picker__nav');
       const day = dayFrom(e);
-      if (nav) navigate(nav);
-      else if (day) selectDate(fromKey(day.dataset.date));
+      if (nav) {
+        state.focusDate = null;
+        showMonth(state.viewMonth + Number(nav.dataset.step));
+      } else if (day) {
+        selectDate(fromKey(day.dataset.date));
+      }
     });
 
     panel.addEventListener('mouseover', (e) => {
       const day = dayFrom(e);
-      if (day) previewTo(fromKey(day.dataset.date));
+      const date = day && fromKey(day.dataset.date);
+      trackMove(date);
+      if (date) previewTo(date);
     });
 
     panel.addEventListener('mouseleave', () => {
       if (!state.selecting) return;
+      trackMove(null);
       state.hoverDate = state.editOrigin;
       paintRange();
     });
@@ -446,6 +565,7 @@ const createDateRangePicker = (() => {
       const date = fromKey(day.dataset.date);
       state.focusDate = date;
       updateTabStop();
+      trackMove(date);
       previewTo(date);
     });
 
@@ -499,50 +619,83 @@ const createDateRangePicker = (() => {
       if (state.isOpen && !path.includes(trigger) && !path.includes(panel)) close();
     };
 
+    // Escape belongs to whatever has focus. With another picker, dialog or field focused, this one stays open.
     const onDocumentKeydown = (e) => {
-      if (e.key === 'Escape' && state.isOpen) {
-        e.preventDefault();
-        close();
-      }
+      if (e.key !== 'Escape' || !state.isOpen) return;
+      const focused = root.getRootNode().activeElement;
+      if (focused && focused !== document.body && !root.contains(focused)) return;
+      e.preventDefault();
+      close();
     };
 
-    document.addEventListener('click', onDocumentClick);
-    document.addEventListener('keydown', onDocumentKeydown);
-
-    applyLocale();
-    applyAppearance();
-    render();
-    updateValue();
-
-    return {
+    const picker = {
       open: () => open(),
       close,
-      getRange: () => ({ ...state.range }),
+      getRange: () => copyRange(state.range),
       setOptions(next) {
-        options = { ...options, ...next };
-        if (next.range) Object.assign(state, IDLE, { range: next.range });
-        if ('locale' in next || 'labels' in next) applyLocale();
+        if (destroyed) return;
+
+        // As in create(): checked in full before anything changes, so a bad value leaves the picker as it was.
+        const merged = mergeOptions(options, next);
+        const changed = (...keys) => keys.some((key) => merged[key] !== options[key]);
+        const nextLocale = changed('locale', 'labels') ? createLocale(merged) : locale;
+        const range = next?.range == null ? null : checkedRange(next.range);
+        const rebuild = !!range || nextLocale !== locale || changed('months', 'weekStartsOn');
+
+        options = merged;
+        locale = nextLocale;
+        if (!options.autoClose) clearTimeout(closeTimer);
+        if (!options.closeOnLeave) clearTimeout(leaveTimer);
+
+        if (range) {
+          Object.assign(state, IDLE, { range });
+          // A range outside the months on screen brings its start into view.
+          if (range.start && !isVisible(range.start)) {
+            state.viewMonth = monthIndex(range.start);
+            state.focusDate = null;
+          }
+        }
+
+        applyLabels();
         applyAppearance();
-        render();
+        // Colors, radius and behavior leave the days alone; only what changes them rebuilds the months.
+        if (rebuild) render();
         updateValue();
       },
       // Removes the picker and its document listeners, e.g. when a framework unmounts the element.
       destroy() {
+        if (destroyed) return;
+        destroyed = true;
         clearTimeout(closeTimer);
         clearTimeout(leaveTimer);
         document.removeEventListener('click', onDocumentClick);
         document.removeEventListener('keydown', onDocumentKeydown);
-        root.replaceChildren();
-        root.classList.remove('picker');
-        root.removeAttribute('lang');
-        root.style.colorScheme = '';
-        root.style.removeProperty('--radius');
-        root.style.removeProperty('--accent');
+        pickers.delete(root);
+
+        root.replaceChildren(...original.children);
+        if (!original.hadClass) root.classList.remove('picker');
+        if (original.lang === null) root.removeAttribute('lang');
+        else root.lang = original.lang;
+        root.style.colorScheme = original.colorScheme;
+        setStyle('--radius', original.radius);
+        setStyle('--accent', original.accent);
       }
     };
+
+    root.classList.add('picker');
+    root.replaceChildren(trigger, panel);
+    applyLabels();
+    applyAppearance();
+    render();
+    updateValue();
+
+    document.addEventListener('click', onDocumentClick);
+    document.addEventListener('keydown', onDocumentKeydown);
+    pickers.set(root, picker);
+    return picker;
   };
 
-  create.defaults = Object.freeze({ ...DEFAULTS });
+  create.defaults = DEFAULTS;
   return create;
 })();
 
