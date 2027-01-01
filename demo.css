@@ -519,6 +519,16 @@ legend.settings__label {
     padding: 24px 16px;
   }
 
+  /* The links move under the tagline, with their text aligned to it. */
+  .page-header {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .page-header__nav {
+    margin: 0 0 0 -10px;
+  }
+
   .settings {
     width: 100%;
   }
