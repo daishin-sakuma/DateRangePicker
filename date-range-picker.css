@@ -86,9 +86,10 @@
     box-shadow var(--duration-fast) ease;
 }
 
+/* The ring is a shadow. The transparent outline shows up in forced-colors mode, where shadows are dropped. */
 .picker__trigger:focus-visible,
-.month__nav:focus-visible {
-  outline: none;
+.picker__nav:focus-visible {
+  outline: 2px solid transparent;
   border-color: var(--color-ring);
   box-shadow: 0 0 0 3px var(--color-ring-soft);
 }
@@ -97,11 +98,6 @@
   width: var(--size-icon);
   height: var(--size-icon);
   flex-shrink: 0;
-}
-
-.month__nav svg {
-  width: 20px;
-  height: 20px;
 }
 
 .picker__chevron {
@@ -114,12 +110,16 @@
   transform: rotate(180deg);
 }
 
-/* Panel */
+/* Panel: part of the page flow, below the trigger. It takes up space only while open,
+   and is as wide as its months, or as its container where that is narrower.
+   The months sit side by side and wrap onto separate rows where two do not fit. */
 
 .picker__panel {
-  display: grid;
-  grid-auto-flow: column;
-  column-gap: 36px;
+  position: relative;
+  display: none;
+  flex-wrap: wrap;
+  gap: 24px 36px;
+  max-width: 100%;
   padding: 8px 16px 16px;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -129,37 +129,38 @@
   visibility: hidden;
   pointer-events: none;
   transform: translateY(-6px);
+  /* Removed only once the fade-out has finished… */
   transition:
     opacity var(--duration-base) ease,
     transform var(--duration-base) var(--ease-out),
-    visibility var(--duration-base);
+    visibility 0s var(--duration-base),
+    display 0s var(--duration-base);
+  transition-behavior: allow-discrete;
 }
 
 .picker__panel.is-open {
+  display: flex;
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
   transform: none;
+  /* …and shown at once when opening, so a day can take focus right away. */
+  transition-delay: 0s;
 }
 
-/* Month */
-
-.month__header {
-  display: flex;
-  align-items: center;
-  height: 36px;
-  margin-bottom: 12px;
+/* Where the fade-in starts from, now that the closed panel is not rendered. */
+@starting-style {
+  .picker__panel.is-open {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }
 
-.month__title {
-  flex: 1;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  text-align: center;
-}
+/* Month buttons: "<" at the top left of the panel and ">" at the top right, level with the first month's title. */
 
-.month__nav {
+.picker__nav {
+  position: absolute;
+  top: 10px;
   display: grid;
   place-items: center;
   width: var(--size-nav);
@@ -168,23 +169,54 @@
   transition: background-color var(--duration-fast) ease;
 }
 
-/* Side by side, "<" belongs to the first month and ">" to the last one. */
-.month:not(:last-child) .month__nav[data-step="1"],
-.month:not(:first-child) .month__nav[data-step="-1"] {
-  visibility: hidden;
+.picker__nav[data-step="-1"] {
+  left: 16px;
 }
 
-.month__weekdays,
-.month__days {
+.picker__nav[data-step="1"] {
+  right: 16px;
+}
+
+.picker__nav svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Month. The rules below are scoped with :where(.picker), so a page's own .month or .day is left alone. */
+
+:where(.picker) .month {
+  flex: 1 1 auto;
+  width: calc(7 * var(--size-cell));
+  min-width: 0;
+}
+
+:where(.picker) .month__header {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  margin-bottom: 12px;
+  padding: 0 var(--size-nav);
+}
+
+:where(.picker) .month__title {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+:where(.picker) .month__weekdays,
+:where(.picker) .month__days {
   display: grid;
-  grid-template-columns: repeat(7, var(--size-cell));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 
-.month__weekdays {
+:where(.picker) .month__weekdays {
   margin-bottom: 8px;
 }
 
-.month__weekday {
+:where(.picker) .month__weekday {
   padding: 4px 0;
   font-size: 13px;
   font-weight: 500;
@@ -192,13 +224,13 @@
   text-align: center;
 }
 
-.month__days {
+:where(.picker) .month__days {
   row-gap: 5px;
 }
 
 /* Day */
 
-.day {
+:where(.picker) .day {
   --stroke: var(--color-stroke-selected);
   display: flex;
   height: var(--size-cell);
@@ -206,12 +238,12 @@
   font-weight: 500;
 }
 
-.day--outside {
+:where(.picker) .day--outside {
   color: var(--color-text-disabled);
   pointer-events: none;
 }
 
-.day__label {
+:where(.picker) .day__label {
   flex: 1;
   display: grid;
   place-items: center;
@@ -219,44 +251,44 @@
   transition: background-color var(--duration-fast) ease;
 }
 
-.day:focus-visible {
+:where(.picker) .day:focus-visible {
   outline: none;
 }
 
-.day:focus-visible .day__label {
+:where(.picker) .day:focus-visible .day__label {
   outline: 3px solid var(--color-ring-soft);
   outline-offset: -3px;
 }
 
 /* Range band: rounded where it starts or ends, and at row and month edges. */
-.day:is(.is-start, .is-between, .is-end):not(.is-connected) {
+:where(.picker) .day:is(.is-start, .is-between, .is-end):not(.is-connected) {
   background-color: var(--color-range);
 }
 
-.day:is(.is-start, .day--edge-start) {
+:where(.picker) .day:is(.is-start, .day--edge-start) {
   border-top-left-radius: var(--radius);
   border-bottom-left-radius: var(--radius);
 }
 
-.day:is(.is-end, .day--edge-end) {
+:where(.picker) .day:is(.is-end, .day--edge-end) {
   border-top-right-radius: var(--radius);
   border-bottom-right-radius: var(--radius);
 }
 
-.day:is(.is-start, .is-end, .is-single) .day__label {
+:where(.picker) .day:is(.is-start, .is-end, .is-single) .day__label {
   font-weight: 600;
   background-color: var(--color-selected);
   box-shadow: inset 0 0 0 1px var(--stroke);
 }
 
 /* Two adjacent endpoints merge into one pill. */
-.day.is-start.is-connected .day__label {
+:where(.picker) .day.is-start.is-connected .day__label {
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
   box-shadow: inset 1px 1px 0 var(--stroke), inset 0 -1px 0 var(--stroke);
 }
 
-.day.is-end.is-connected .day__label {
+:where(.picker) .day.is-end.is-connected .day__label {
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
   box-shadow: inset -1px 1px 0 var(--stroke), inset 0 -1px 0 var(--stroke);
@@ -270,43 +302,55 @@
     background-image: linear-gradient(var(--color-fill-subtle), var(--color-fill-subtle));
   }
 
-  .month__nav:hover,
-  .day:not(.is-start, .is-end, .is-single):hover .day__label {
+  .picker__nav:hover,
+  :where(.picker) .day:not(.is-start, .is-end, .is-single):hover .day__label {
     background-color: var(--color-fill-subtle);
   }
 
-  .day:is(.is-start, .is-end, .is-single):hover .day__label {
+  :where(.picker) .day:is(.is-start, .is-end, .is-single):hover .day__label {
     background-color: var(--color-selected-hover);
   }
 
-  .day.is-editable:hover {
+  :where(.picker) .day.is-editable:hover {
     --stroke: var(--color-stroke-selected-hover);
   }
 }
 
-/* Narrow screens: months stacked, both arrows on the first month. */
+/* Narrow screens: the picker takes the full width. */
 
 @media (max-width: 700px) {
   .picker,
   .picker__panel {
     width: 100%;
   }
+}
 
-  .picker__panel {
-    grid-auto-flow: row;
-    row-gap: 24px;
+/* Reduced motion: every transition above reads these two durations. */
+
+@media (prefers-reduced-motion: reduce) {
+  .picker {
+    --duration-fast: 0s;
+    --duration-base: 0s;
+  }
+}
+
+/* Forced colors (Windows high contrast) drops backgrounds and shadows, which is all the selection is made of. */
+
+@media (forced-colors: active) {
+  :where(.picker) .day:is(.is-start, .is-between, .is-end, .is-single) .day__label {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background-color: Highlight;
+    box-shadow: none;
   }
 
-  .month__weekdays,
-  .month__days {
-    grid-template-columns: repeat(7, 1fr);
+  :where(.picker) .day:is(.is-start, .is-end, .is-single) .day__label {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
   }
 
-  .month:first-child .month__nav[data-step="1"] {
-    visibility: visible;
-  }
-
-  .month:not(:first-child) .month__nav {
-    display: none;
+  :where(.picker) .day:focus-visible .day__label {
+    outline: 3px solid CanvasText;
+    outline-offset: 1px;
   }
 }
