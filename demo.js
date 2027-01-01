@@ -12,6 +12,7 @@ const readSettings = () => {
     autoClose: elements.autoClose.checked,
     months: Number(elements.months.value),
     weekStartsOn: Number(elements.weekStartsOn.value),
+    locale: elements.locale.value,
     radius: Number(elements.radius.value),
     theme: elements.theme.value,
     showIcon: elements.showIcon.checked

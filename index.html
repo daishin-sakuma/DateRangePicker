@@ -77,11 +77,11 @@
         "downloadUrl": "https://www.npmjs.com/package/vanilla-date-range-picker",
         "programmingLanguage": "JavaScript",
         "runtimePlatform": "Web browser",
-        "version": "1.6.1",
+        "version": "1.7.0",
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": true,
         "image": "https://daishin-sakuma.github.io/DateRangePicker/assets/og-image.png",
-        "keywords": "date range picker, date picker, calendar, vanilla JavaScript, no dependencies, dark mode, accessibility",
+        "keywords": "date range picker, date picker, calendar, vanilla JavaScript, no dependencies, dark mode, accessibility, localization",
         "author": {
           "@type": "Person",
           "name": "Daishin Sakuma",
@@ -165,6 +165,15 @@
             <h3 class="settings__group-title" id="group-calendar">Calendar</h3>
 
             <fieldset class="settings__field">
+              <legend class="settings__label">Language</legend>
+              <div class="segmented">
+                <label><input type="radio" name="locale" value="en-US" checked><span lang="en">English</span></label>
+                <label><input type="radio" name="locale" value="ja"><span lang="ja">日本語</span></label>
+                <label><input type="radio" name="locale" value="fr"><span lang="fr">Français</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="settings__field">
               <legend class="settings__label">Months</legend>
               <div class="segmented">
                 <label><input type="radio" name="months" value="1"><span>1</span></label>
@@ -222,7 +231,7 @@
     <article class="docs">
       <section id="about">
         <h2>A vanilla JavaScript date range picker with zero dependencies</h2>
-        <p>DateRangePicker is a free, open-source date range picker for the web. It is written in plain JavaScript and CSS, so it needs no jQuery, no Moment.js and no framework, and it weighs about 5&nbsp;kB minified and gzipped (3.4&nbsp;kB of JavaScript and 1.6&nbsp;kB of CSS).</p>
+        <p>DateRangePicker is a free, open-source date range picker for the web. It is written in plain JavaScript and CSS, so it needs no jQuery, no Moment.js and no framework, and it weighs about 5&nbsp;kB minified and gzipped (3.6&nbsp;kB of JavaScript and 1.6&nbsp;kB of CSS).</p>
         <p>Try it above. Every control in the settings panel maps to one option, and the Code box shows the exact call to copy into your page.</p>
       </section>
 
@@ -234,6 +243,7 @@
           <li><strong>Re-edit either end.</strong> Click the start or end date to move just that end while the other stays fixed.</li>
           <li><strong>Light and dark themes.</strong> Follows the operating system setting by default, or pin it to light or dark.</li>
           <li><strong>One accent color.</strong> Pass any CSS color and every selection shade is derived from it.</li>
+          <li><strong>Localized.</strong> Month names, weekdays and the date format follow any language the browser supports, such as Japanese, French or German.</li>
           <li><strong>Keyboard and screen reader support.</strong> Arrow keys, Home, End, Page Up and Page Down move through the calendar, and each day has a full spoken label.</li>
           <li><strong>No build step.</strong> One JavaScript file and one CSS file. TypeScript types are included.</li>
         </ul>
@@ -247,8 +257,8 @@
         <pre class="code"><code>import createDateRangePicker from 'vanilla-date-range-picker';
 import 'vanilla-date-range-picker/date-range-picker.css';</code></pre>
         <p>Without a bundler, load the two files from the jsDelivr CDN instead. The script then defines <code>createDateRangePicker</code> as a global:</p>
-        <pre class="code"><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-date-range-picker@1.6.1/date-range-picker.css"&gt;
-&lt;script src="https://cdn.jsdelivr.net/npm/vanilla-date-range-picker@1.6.1/date-range-picker.js"&gt;&lt;/script&gt;</code></pre>
+        <pre class="code"><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-date-range-picker@1.7.0/date-range-picker.css"&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/vanilla-date-range-picker@1.7.0/date-range-picker.js"&gt;&lt;/script&gt;</code></pre>
         <p>You can also download <code>date-range-picker.js</code> and <code>date-range-picker.css</code> from the <a href="https://github.com/daishin-sakuma/DateRangePicker">GitHub repository</a> and serve them with your site. The package is on npm as <a href="https://www.npmjs.com/package/vanilla-date-range-picker">vanilla-date-range-picker</a>.</p>
       </section>
 
@@ -280,6 +290,8 @@ import 'vanilla-date-range-picker/date-range-picker.css';</code></pre>
               <tr><td><code>theme</code></td><td><code>'auto'</code></td><td><code>'auto'</code> follows the OS light or dark setting; <code>'light'</code> or <code>'dark'</code> pins it</td></tr>
               <tr><td><code>months</code></td><td><code>2</code></td><td>Months shown side by side: <code>1</code> or <code>2</code></td></tr>
               <tr><td><code>weekStartsOn</code></td><td><code>0</code></td><td><code>0</code> for Sunday, <code>1</code> for Monday</td></tr>
+              <tr><td><code>locale</code></td><td><code>'en-US'</code></td><td>Language tag for month names, weekdays and the date format, such as <code>'ja'</code> or <code>'fr'</code></td></tr>
+              <tr><td><code>labels</code></td><td><code>{}</code></td><td>Translations of the interface text: <code>placeholder</code>, <code>dateRange</code>, <code>calendar</code>, <code>previousMonth</code> and <code>nextMonth</code></td></tr>
               <tr><td><code>radius</code></td><td><code>8</code></td><td>Corner radius in px; <code>20</code> or more makes days fully round</td></tr>
               <tr><td><code>showIcon</code></td><td><code>true</code></td><td>Show the calendar icon in the trigger</td></tr>
               <tr><td><code>openOnHover</code></td><td><code>false</code></td><td>Open the calendar when the mouse moves onto the trigger</td></tr>
@@ -302,7 +314,7 @@ import 'vanilla-date-range-picker/date-range-picker.css';</code></pre>
               <tr><td><code>open()</code></td><td>Opens the calendar</td></tr>
               <tr><td><code>close()</code></td><td>Closes the calendar; a selection in progress is cancelled</td></tr>
               <tr><td><code>getRange()</code></td><td>Returns the current <code>{ start, end }</code></td></tr>
-              <tr><td><code>setOptions(options)</code></td><td>Changes any options, including <code>range</code>, and re-renders</td></tr>
+              <tr><td><code>setOptions(options)</code></td><td>Changes any options, including <code>range</code> and <code>locale</code>, and re-renders</td></tr>
               <tr><td><code>destroy()</code></td><td>Removes the picker and its event listeners</td></tr>
             </tbody>
           </table>
@@ -369,7 +381,18 @@ function DateRangeField({ onChange }) {
         <p>Yes. Set <code>months: 1</code> for a single month and <code>weekStartsOn: 1</code> for Monday.</p>
 
         <h3>Which languages does the calendar support?</h3>
-        <p>Month names, weekdays and labels are in English for now.</p>
+        <p>Any language the browser can format dates in. Set <code>locale</code> to a language tag such as <code>'ja'</code>, <code>'fr'</code> or <code>'de'</code>, or pass <code>navigator.language</code> to follow the visitor's browser. Month names, weekdays and the date format then come from the browser's <code>Intl</code> API.</p>
+        <p>The remaining interface text, which is the placeholder and the names screen readers announce, is built in for English and Japanese. For other languages, translate it with the <code>labels</code> option:</p>
+        <pre class="code"><code>createDateRangePicker(element, {
+  locale: 'fr',
+  labels: {
+    placeholder: 'Sélectionner une période',
+    dateRange: 'Période',
+    calendar: 'Calendrier',
+    previousMonth: 'Mois précédent',
+    nextMonth: 'Mois suivant'
+  }
+});</code></pre>
 
         <h3>Is it free for commercial use?</h3>
         <p>Yes. DateRangePicker is released under the <a href="https://github.com/daishin-sakuma/DateRangePicker/blob/main/LICENSE">MIT License</a>.</p>
