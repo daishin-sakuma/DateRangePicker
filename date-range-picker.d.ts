@@ -4,6 +4,20 @@ declare namespace createDateRangePicker {
     end: Date | null;
   }
 
+  /** Interface text. English and Japanese are built in; pass these to translate other languages. */
+  interface Labels {
+    /** Trigger text while no range is selected. Default: `'Select date range'`. */
+    placeholder: string;
+    /** Spoken before the range on the trigger. Default: `'Date range'`. */
+    dateRange: string;
+    /** Name of the calendar dialog. Default: `'Calendar'`. */
+    calendar: string;
+    /** Name of the `<` button. Default: `'Previous month'`. */
+    previousMonth: string;
+    /** Name of the `>` button. Default: `'Next month'`. */
+    nextMonth: string;
+  }
+
   interface Options {
     /** Initial range. Default: `{ start: null, end: null }`. */
     range?: DateRange;
@@ -25,6 +39,10 @@ declare namespace createDateRangePicker {
     showIcon?: boolean;
     /** `'auto'` follows the OS light/dark setting; `'light'` or `'dark'` pins it. Default: `'auto'`. */
     theme?: 'auto' | 'light' | 'dark';
+    /** Language tag for month names, weekdays and the date format, such as `'ja'` or `'fr'`. Default: `'en-US'`. */
+    locale?: string;
+    /** Overrides for the interface text. Default: `{}`. */
+    labels?: Partial<Labels>;
     /** Called with the new range when it is committed. */
     onChange?: (range: DateRange) => void;
   }
@@ -36,7 +54,7 @@ declare namespace createDateRangePicker {
     close(): void;
     /** Returns a copy of the current range. */
     getRange(): DateRange;
-    /** Updates any options, including `range`, and re-renders. */
+    /** Updates any options, including `range` and `locale`, and re-renders. */
     setOptions(options: Options): void;
     /** Removes the picker and its document listeners. */
     destroy(): void;

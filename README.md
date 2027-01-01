@@ -28,9 +28,10 @@ A lightweight date range picker in vanilla JavaScript, with zero dependencies. N
 4. **Light and dark themes** — follows the OS setting by default, or pin it to light or dark.
 5. **One accent color** — pass any CSS color and every selection shade is derived from it.
 6. **Keyboard and screen reader support** — see [Keyboard shortcuts](#keyboard-shortcuts). Selected days expose `aria-pressed`, and each day has a full spoken label.
-7. **English formatting**
-   - Weekdays: `Su Mo Tu We Th Fr Sa` · Month headers: `November 2026`
-   - Trigger: `Nov 3 – Dec 10, 2026`, `Nov 3 – 10, 2026`, `Nov 3, 2026`, or `Dec 30, 2026 – Jan 2, 2027`.
+7. **Localized**
+   - Month names, weekdays and the date format follow the `locale` option, in any language the browser supports.
+   - English (the default) — weekdays: `Su Mo Tu We Th Fr Sa` · month headers: `November 2026` · trigger: `Nov 3 – Dec 10, 2026`, `Nov 3 – 10, 2026`, `Nov 3, 2026`, or `Dec 30, 2026 – Jan 2, 2027`.
+   - Japanese (`locale: 'ja'`) — weekdays: `日 月 火 水 木 金 土` · month headers: `2026年11月` · trigger: `2026/11/03～2026/12/10`.
 
 ---
 
@@ -50,8 +51,8 @@ import 'vanilla-date-range-picker/date-range-picker.css';
 Without a bundler, load the two files from the jsDelivr CDN instead. The script then defines `createDateRangePicker` as a global:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-date-range-picker@1.6.1/date-range-picker.css">
-<script src="https://cdn.jsdelivr.net/npm/vanilla-date-range-picker@1.6.1/date-range-picker.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-date-range-picker@1.7.0/date-range-picker.css">
+<script src="https://cdn.jsdelivr.net/npm/vanilla-date-range-picker@1.7.0/date-range-picker.js"></script>
 ```
 
 You can also download `date-range-picker.js` and `date-range-picker.css` from this repository and serve them with your site.
@@ -87,6 +88,8 @@ You can also download `date-range-picker.js` and `date-range-picker.css` from th
 | `radius` | `8` | Corner radius in px; `20` or more makes days fully round |
 | `showIcon` | `true` | Show the calendar icon at the left of the trigger |
 | `theme` | `'auto'` | `'auto'` follows the OS light/dark setting; `'light'` or `'dark'` pins it |
+| `locale` | `'en-US'` | Language tag for month names, weekdays and the date format, such as `'ja'` or `'fr'` |
+| `labels` | `{}` | Translations of the interface text (see [Languages](#languages)) |
 | `onChange` | `() => {}` | Called with `{ start, end }` when a range is committed |
 
 The returned object exposes these methods:
@@ -96,12 +99,31 @@ The returned object exposes these methods:
 | `open()` | Opens the calendar |
 | `close()` | Closes the calendar; a selection in progress is cancelled |
 | `getRange()` | Returns the current `{ start, end }` |
-| `setOptions(options)` | Changes any options, including `range`, and re-renders |
+| `setOptions(options)` | Changes any options, including `range` and `locale`, and re-renders |
 | `destroy()` | Removes the picker and its event listeners |
 
 `createDateRangePicker.defaults` holds the default options. TypeScript types are in `date-range-picker.d.ts`.
 
 The demo's settings panel shows the matching `createDateRangePicker(...)` call (non-default options only) with a **Copy** button, so a configuration tried there can be pasted straight into an app.
+
+### Languages
+
+Set `locale` to a language tag such as `'ja'`, `'fr'` or `'de'`, or pass `navigator.language` to follow the visitor's browser. Month names, weekdays and the date format come from the browser's `Intl` API.
+
+The remaining interface text, which is the placeholder and the names screen readers announce, is built in for English and Japanese. For other languages, translate it with `labels`:
+
+```js
+createDateRangePicker(element, {
+  locale: 'fr',
+  labels: {
+    placeholder: 'Sélectionner une période',
+    dateRange: 'Période',
+    calendar: 'Calendrier',
+    previousMonth: 'Mois précédent',
+    nextMonth: 'Mois suivant'
+  }
+});
+```
 
 ### With React, Vue or Svelte
 

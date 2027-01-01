@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DateRangePicker – 軽量・依存なしの JavaScript 日付範囲ピッカー</title>
-  <meta name="description" content="素の JavaScript で書かれた、無料でオープンソースの日付範囲ピッカー（デートレンジピッカー）。依存ライブラリなし、gzip 後で約 5 kB。2 か月表示のカレンダーで期間を選択でき、ダークモードとキーボード操作に対応しています。">
+  <meta name="description" content="素の JavaScript で書かれた、無料でオープンソースの日付範囲ピッカー（デートレンジピッカー）。依存ライブラリなし、gzip 後で約 5 kB。2 か月表示のカレンダーで期間を選択でき、日本語表示、ダークモード、キーボード操作に対応しています。">
   <meta name="author" content="Daishin Sakuma">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="color-scheme" content="light dark">
@@ -19,7 +19,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DateRangePicker">
   <meta property="og:title" content="DateRangePicker – 軽量・依存なしの JavaScript 日付範囲ピッカー">
-  <meta property="og:description" content="素の JavaScript で書かれた、無料でオープンソースの日付範囲ピッカー（デートレンジピッカー）。依存ライブラリなし、gzip 後で約 5 kB。2 か月表示のカレンダーで期間を選択でき、ダークモードとキーボード操作に対応しています。">
+  <meta property="og:description" content="素の JavaScript で書かれた、無料でオープンソースの日付範囲ピッカー（デートレンジピッカー）。依存ライブラリなし、gzip 後で約 5 kB。2 か月表示のカレンダーで期間を選択でき、日本語表示、ダークモード、キーボード操作に対応しています。">
   <meta property="og:url" content="https://daishin-sakuma.github.io/DateRangePicker/ja/">
   <meta property="og:image" content="https://daishin-sakuma.github.io/DateRangePicker/assets/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -29,7 +29,7 @@
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="DateRangePicker – 軽量・依存なしの JavaScript 日付範囲ピッカー">
-  <meta name="twitter:description" content="素の JavaScript で書かれた、無料でオープンソースの日付範囲ピッカー（デートレンジピッカー）。依存ライブラリなし、gzip 後で約 5 kB。2 か月表示のカレンダーで期間を選択でき、ダークモードとキーボード操作に対応しています。">
+  <meta name="twitter:description" content="素の JavaScript で書かれた、無料でオープンソースの日付範囲ピッカー（デートレンジピッカー）。依存ライブラリなし、gzip 後で約 5 kB。2 か月表示のカレンダーで期間を選択でき、日本語表示、ダークモード、キーボード操作に対応しています。">
   <meta name="twitter:image" content="https://daishin-sakuma.github.io/DateRangePicker/assets/og-image.png">
 
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -61,7 +61,7 @@
         "@id": "https://daishin-sakuma.github.io/DateRangePicker/ja/#webpage",
         "url": "https://daishin-sakuma.github.io/DateRangePicker/ja/",
         "name": "DateRangePicker – 軽量・依存なしの JavaScript 日付範囲ピッカー",
-        "description": "素の JavaScript で書かれた、無料でオープンソースの日付範囲ピッカー（デートレンジピッカー）。依存ライブラリなし、gzip 後で約 5 kB。2 か月表示のカレンダーで期間を選択でき、ダークモードとキーボード操作に対応しています。",
+        "description": "素の JavaScript で書かれた、無料でオープンソースの日付範囲ピッカー（デートレンジピッカー）。依存ライブラリなし、gzip 後で約 5 kB。2 か月表示のカレンダーで期間を選択でき、日本語表示、ダークモード、キーボード操作に対応しています。",
         "inLanguage": "ja",
         "isPartOf": { "@id": "https://daishin-sakuma.github.io/DateRangePicker/#website" },
         "about": { "@id": "https://daishin-sakuma.github.io/DateRangePicker/#software" },
@@ -77,11 +77,11 @@
         "downloadUrl": "https://www.npmjs.com/package/vanilla-date-range-picker",
         "programmingLanguage": "JavaScript",
         "runtimePlatform": "Web browser",
-        "version": "1.6.1",
+        "version": "1.7.0",
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": true,
         "image": "https://daishin-sakuma.github.io/DateRangePicker/assets/og-image.png",
-        "keywords": "date range picker, date picker, calendar, vanilla JavaScript, no dependencies, dark mode, accessibility",
+        "keywords": "date range picker, date picker, calendar, vanilla JavaScript, no dependencies, dark mode, accessibility, localization",
         "author": {
           "@type": "Person",
           "name": "Daishin Sakuma",
@@ -165,6 +165,15 @@
             <h3 class="settings__group-title" id="group-calendar">カレンダー</h3>
 
             <fieldset class="settings__field">
+              <legend class="settings__label">言語</legend>
+              <div class="segmented">
+                <label><input type="radio" name="locale" value="en-US"><span lang="en">English</span></label>
+                <label><input type="radio" name="locale" value="ja" checked><span lang="ja">日本語</span></label>
+                <label><input type="radio" name="locale" value="fr"><span lang="fr">Français</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="settings__field">
               <legend class="settings__label">表示する月数</legend>
               <div class="segmented">
                 <label><input type="radio" name="months" value="1"><span>1</span></label>
@@ -222,7 +231,7 @@
     <article class="docs">
       <section id="about">
         <h2>依存ライブラリなしで動く、JavaScript 製の日付範囲ピッカー</h2>
-        <p>DateRangePicker は、Web サイトに組み込める無料でオープンソースの日付範囲ピッカー（デートレンジピッカー）です。素の JavaScript と CSS だけで書かれているので、jQuery も Moment.js もフレームワークも要りません。サイズは、圧縮（minify）して gzip をかけた状態で約 5&nbsp;kB（JavaScript が 3.4&nbsp;kB、CSS が 1.6&nbsp;kB）です。</p>
+        <p>DateRangePicker は、Web サイトに組み込める無料でオープンソースの日付範囲ピッカー（デートレンジピッカー）です。素の JavaScript と CSS だけで書かれているので、jQuery も Moment.js もフレームワークも要りません。サイズは、圧縮（minify）して gzip をかけた状態で約 5&nbsp;kB（JavaScript が 3.6&nbsp;kB、CSS が 1.6&nbsp;kB）です。</p>
         <p>上のデモで実際に試せます。設定パネルの項目は、それぞれオプション 1 つに対応しています。「コード」の欄には、いまの設定を再現する呼び出しがそのまま表示されるので、コピーして自分のページに貼り付けられます。</p>
       </section>
 
@@ -234,6 +243,7 @@
           <li><strong>開始日と終了日の選び直し。</strong>開始日か終了日をクリックすると、もう一方を固定したまま、その日だけを動かせます。</li>
           <li><strong>ライトテーマとダークテーマ。</strong>初期設定では OS の設定に従います。どちらかに固定することもできます。</li>
           <li><strong>色は 1 つ指定するだけ。</strong>CSS の色を 1 つ渡すと、選択範囲の濃淡がすべてその色から作られます。</li>
+          <li><strong>日本語表示に対応。</strong>月の名前、曜日、日付の書式を、日本語をはじめ、ブラウザが対応している言語で表示できます。</li>
           <li><strong>キーボードとスクリーンリーダーに対応。</strong>矢印キー、Home、End、Page Up、Page Down でカレンダーの中を移動できます。それぞれの日には、読み上げ用の日付ラベルが付いています。</li>
           <li><strong>ビルド不要。</strong>JavaScript ファイル 1 つと CSS ファイル 1 つを読み込むだけです。TypeScript の型定義も入っています。</li>
         </ul>
@@ -247,8 +257,8 @@
         <pre class="code"><code>import createDateRangePicker from 'vanilla-date-range-picker';
 import 'vanilla-date-range-picker/date-range-picker.css';</code></pre>
         <p>バンドラを使わない場合は、jsDelivr の CDN から 2 つのファイルを読み込みます。このときは、<code>createDateRangePicker</code> がグローバル関数として定義されます。</p>
-        <pre class="code"><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-date-range-picker@1.6.1/date-range-picker.css"&gt;
-&lt;script src="https://cdn.jsdelivr.net/npm/vanilla-date-range-picker@1.6.1/date-range-picker.js"&gt;&lt;/script&gt;</code></pre>
+        <pre class="code"><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-date-range-picker@1.7.0/date-range-picker.css"&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/vanilla-date-range-picker@1.7.0/date-range-picker.js"&gt;&lt;/script&gt;</code></pre>
         <p><a href="https://github.com/daishin-sakuma/DateRangePicker">GitHub のリポジトリ</a>から <code>date-range-picker.js</code> と <code>date-range-picker.css</code> をダウンロードして、自分のサイトに置くこともできます。npm のパッケージ名は <a href="https://www.npmjs.com/package/vanilla-date-range-picker">vanilla-date-range-picker</a> です。</p>
       </section>
 
@@ -260,11 +270,12 @@ import 'vanilla-date-range-picker/date-range-picker.css';</code></pre>
 &lt;script&gt;
   const picker = createDateRangePicker(document.getElementById('picker'), {
     range: { start: new Date(2026, 10, 3), end: new Date(2026, 11, 10) },
+    locale: 'ja',
     accentColor: '#2563eb',
     onChange: ({ start, end }) =&gt; console.log(start, end)
   });
 &lt;/script&gt;</code></pre>
-        <p><code>start</code> と <code>end</code> は JavaScript の <code>Date</code> オブジェクトです。<code>onChange</code> は範囲が確定するたびに呼ばれます。<code>picker.getRange()</code> を使えば、いま選択されている範囲をいつでも取得できます。</p>
+        <p><code>locale: 'ja'</code> を指定すると、カレンダーが日本語で表示されます。<code>start</code> と <code>end</code> は JavaScript の <code>Date</code> オブジェクトです。<code>onChange</code> は範囲が確定するたびに呼ばれます。<code>picker.getRange()</code> を使えば、いま選択されている範囲をいつでも取得できます。</p>
       </section>
 
       <section id="options">
@@ -280,6 +291,8 @@ import 'vanilla-date-range-picker/date-range-picker.css';</code></pre>
               <tr><td><code>theme</code></td><td><code>'auto'</code></td><td><code>'auto'</code> は OS のライト／ダーク設定に従います。<code>'light'</code> か <code>'dark'</code> を指定すると固定されます</td></tr>
               <tr><td><code>months</code></td><td><code>2</code></td><td>横に並べて表示する月の数。<code>1</code> か <code>2</code></td></tr>
               <tr><td><code>weekStartsOn</code></td><td><code>0</code></td><td>週の始まり。<code>0</code> が日曜日、<code>1</code> が月曜日</td></tr>
+              <tr><td><code>locale</code></td><td><code>'en-US'</code></td><td>月の名前、曜日、日付の書式に使う言語。<code>'ja'</code> や <code>'fr'</code> などの言語タグを指定します</td></tr>
+              <tr><td><code>labels</code></td><td><code>{}</code></td><td>画面の文言の翻訳。<code>placeholder</code>、<code>dateRange</code>、<code>calendar</code>、<code>previousMonth</code>、<code>nextMonth</code> を指定できます</td></tr>
               <tr><td><code>radius</code></td><td><code>8</code></td><td>角の丸み（px）。<code>20</code> 以上にすると、日付が円形になります</td></tr>
               <tr><td><code>showIcon</code></td><td><code>true</code></td><td>トリガーにカレンダーアイコンを表示します</td></tr>
               <tr><td><code>openOnHover</code></td><td><code>false</code></td><td>マウスがトリガーに乗ったときにカレンダーを開きます</td></tr>
@@ -302,7 +315,7 @@ import 'vanilla-date-range-picker/date-range-picker.css';</code></pre>
               <tr><td><code>open()</code></td><td>カレンダーを開きます</td></tr>
               <tr><td><code>close()</code></td><td>カレンダーを閉じます。選択の途中だった場合は、選択を取り消します</td></tr>
               <tr><td><code>getRange()</code></td><td>いまの <code>{ start, end }</code> を返します</td></tr>
-              <tr><td><code>setOptions(options)</code></td><td>オプションを変更して描画し直します。<code>range</code> も変更できます</td></tr>
+              <tr><td><code>setOptions(options)</code></td><td>オプションを変更して描画し直します。<code>range</code> や <code>locale</code> も変更できます</td></tr>
               <tr><td><code>destroy()</code></td><td>ピッカーと、そのイベントリスナーを取り除きます</td></tr>
             </tbody>
           </table>
@@ -369,7 +382,21 @@ function DateRangeField({ onChange }) {
         <p>できます。1 か月だけ表示するには <code>months: 1</code> を、月曜日から始めるには <code>weekStartsOn: 1</code> を指定します。</p>
 
         <h3>カレンダーを日本語で表示できますか？</h3>
-        <p>いまのところ、月の名前、曜日、ラベルは英語で表示されます。</p>
+        <p>できます。<code>locale: 'ja'</code> を指定すると、月の名前、曜日、日付の書式が日本語になります。未選択のときの文言や、スクリーンリーダーが読み上げるボタンの名前も日本語になります。</p>
+
+        <h3>日本語と英語以外の言語でも表示できますか？</h3>
+        <p>できます。<code>locale</code> には、<code>'fr'</code> や <code>'de'</code> など、ブラウザが日付の書式に対応している言語を指定できます。<code>navigator.language</code> を渡せば、閲覧している人のブラウザの言語に合わせられます。月の名前、曜日、日付の書式は、ブラウザの <code>Intl</code> API から取得します。</p>
+        <p>未選択のときの文言と読み上げ用の名前は、日本語と英語だけが組み込まれています。ほかの言語では、<code>labels</code> オプションで翻訳を渡してください。</p>
+        <pre class="code"><code>createDateRangePicker(element, {
+  locale: 'fr',
+  labels: {
+    placeholder: 'Sélectionner une période',
+    dateRange: 'Période',
+    calendar: 'Calendrier',
+    previousMonth: 'Mois précédent',
+    nextMonth: 'Mois suivant'
+  }
+});</code></pre>
 
         <h3>商用のサイトでも無料で使えますか？</h3>
         <p>使えます。DateRangePicker は <a href="https://github.com/daishin-sakuma/DateRangePicker/blob/main/LICENSE">MIT ライセンス</a>で公開しています。</p>

@@ -1,7 +1,7 @@
 /**
  * Date Range Picker — calendar with range preview, endpoint re-editing and keyboard navigation.
  *
- *   const picker = createDateRangePicker(element, { accentColor: '#2563eb', months: 1 });
+ *   const picker = createDateRangePicker(element, { accentColor: '#2563eb', locale: 'ja' });
  *   picker.setOptions({ autoClose: true });
  */
 const createDateRangePicker = (() => {
@@ -16,10 +16,29 @@ const createDateRangePicker = (() => {
     radius: 8,           // Corner radius in px; 20+ makes days fully round.
     theme: 'auto',       // 'auto' follows the OS setting; 'light' or 'dark' pins it.
     showIcon: true,      // Show the calendar icon at the left of the trigger.
+    locale: 'en-US',     // Language tag for month names, weekdays and the date format.
+    labels: {},          // Overrides for the interface text in LABELS.
     onChange: () => {}
   };
 
-  const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+  // Interface text by language. Other languages start from English; the labels option translates them.
+  const LABELS = {
+    en: {
+      placeholder: 'Select date range',
+      dateRange: 'Date range',
+      calendar: 'Calendar',
+      previousMonth: 'Previous month',
+      nextMonth: 'Next month'
+    },
+    ja: {
+      placeholder: '日付範囲を選択',
+      dateRange: '日付範囲',
+      calendar: 'カレンダー',
+      previousMonth: '前の月',
+      nextMonth: '次の月'
+    }
+  };
+
   const AUTO_CLOSE_MS = 250;
   const LEAVE_CLOSE_MS = 200; // Lets the mouse cross the gap between trigger and calendar.
 
@@ -35,8 +54,8 @@ const createDateRangePicker = (() => {
   };
 
   const NAV = {
-    [-1]: { label: 'Previous month', icon: ICONS.chevronLeft },
-    [1]: { label: 'Next month', icon: ICONS.chevronRight }
+    [-1]: { label: 'previousMonth', icon: ICONS.chevronLeft },
+    [1]: { label: 'nextMonth', icon: ICONS.chevronRight }
   };
 
 
@@ -68,24 +87,6 @@ const createDateRangePicker = (() => {
   const monthStart = (index) => new Date(Math.floor(index / 12), index % 12, 1);
 
   const orderedRange = (a, b) => (toKey(a) <= toKey(b) ? { start: a, end: b } : { start: b, end: a });
-
-  // ---------------------------------------------------------------------------
-  // Formatting
-  // ---------------------------------------------------------------------------
-
-  const format = (d, options) => d.toLocaleDateString('en-US', options);
-  const monthDay = (d) => format(d, { month: 'short', day: 'numeric' });
-
-  // "Nov 3, 2026" · "Nov 3 – 10, 2026" · "Nov 3 – Dec 10, 2026" · "Nov 3, 2026 – Jan 10, 2027"
-  const formatRange = ({ start, end }) => {
-    if (!start) return 'Select date range';
-    const year = start.getFullYear();
-    if (!end) return `${monthDay(start)}, ${year} –`;
-    if (isSameDay(start, end)) return `${monthDay(start)}, ${year}`;
-    if (end.getFullYear() !== year) return `${monthDay(start)}, ${year} – ${monthDay(end)}, ${end.getFullYear()}`;
-    if (end.getMonth() === start.getMonth()) return `${monthDay(start)} – ${end.getDate()}, ${year}`;
-    return `${monthDay(start)} – ${monthDay(end)}, ${year}`;
-  };
 
   const h = (tag, className, props = {}) => Object.assign(document.createElement(tag), { className, ...props });
 
@@ -121,9 +122,46 @@ const createDateRangePicker = (() => {
     trigger.innerHTML = `${icon(ICONS.calendar, 'picker__icon')}<span class="picker__value"></span>${icon(ICONS.chevronDown, 'picker__chevron')}`;
     const triggerIcon = trigger.querySelector('.picker__icon');
     const valueText = trigger.querySelector('.picker__value');
-    const panel = h('div', 'picker__panel', { role: 'dialog', ariaLabel: 'Calendar' });
+    const panel = h('div', 'picker__panel', { role: 'dialog' });
     root.classList.add('picker');
     root.replaceChildren(trigger, panel);
+
+    // -------------------------------------------------------------------------
+    // Locale
+    // -------------------------------------------------------------------------
+
+    let locale; // Formatters and interface text for options.locale.
+
+    const applyLocale = () => {
+      const { language } = new Intl.Locale(options.locale);
+      const formatter = (format) => new Intl.DateTimeFormat(options.locale, format);
+      const weekday = formatter({ weekday: 'short' });
+
+      locale = {
+        labels: { ...LABELS.en, ...LABELS[language], ...options.labels },
+        // The locale's own medium date, so a single day and a range are written the same way.
+        date: formatter({ dateStyle: 'medium' }),
+        month: formatter({ year: 'numeric', month: 'long' }),
+        day: formatter({ weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
+        // January 1, 2023 was a Sunday. English keeps its two-letter names: Su, Mo, Tu…
+        weekdays: Array.from({ length: 7 }, (_, i) => {
+          const name = weekday.format(new Date(2023, 0, 1 + i));
+          return language === 'en' ? name.slice(0, 2) : name;
+        })
+      };
+
+      root.lang = options.locale;
+      panel.ariaLabel = locale.labels.calendar;
+    };
+
+    // English: "Nov 3, 2026" · "Nov 3 – 10, 2026" · "Nov 3 – Dec 10, 2026" · "Dec 30, 2026 – Jan 2, 2027"
+    // Japanese: "2026/11/03" · "2026/11/03～2026/12/10"
+    // Intl puts thin spaces around the dash; regular ones match the rest of the text.
+    const formatRange = ({ start, end }) => {
+      if (!start) return locale.labels.placeholder;
+      if (!end) return `${locale.date.format(start)} –`;
+      return locale.date.formatRange(start, end).replace(/\u2009/g, ' ');
+    };
 
     // Weekday column of a date (0–6), relative to the configured first day of the week.
     const column = (d) => (d.getDay() - options.weekStartsOn + 7) % 7;
@@ -142,7 +180,8 @@ const createDateRangePicker = (() => {
     // -------------------------------------------------------------------------
 
     const createNavButton = (step) => {
-      const { label, icon: path } = NAV[step];
+      const { icon: path } = NAV[step];
+      const label = locale.labels[NAV[step].label];
       const button = h('button', 'month__nav', {
         type: 'button',
         title: label,
@@ -165,7 +204,7 @@ const createDateRangePicker = (() => {
       const day = h('button', 'day', {
         type: 'button',
         tabIndex: -1,
-        ariaLabel: format(date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+        ariaLabel: locale.day.format(date)
       });
       day.dataset.date = toKey(date);
       day.classList.toggle('day--edge-start', col === 0 || date.getDate() === 1);
@@ -183,13 +222,13 @@ const createDateRangePicker = (() => {
       const header = h('div', 'month__header');
       header.append(
         createNavButton(-1),
-        h('h2', 'month__title', { textContent: format(first, { month: 'long', year: 'numeric' }) }),
+        h('h2', 'month__title', { textContent: locale.month.format(first) }),
         createNavButton(1)
       );
 
       const weekdays = h('div', 'month__weekdays');
       weekdays.append(...Array.from({ length: 7 }, (_, i) =>
-        h('span', 'month__weekday', { textContent: WEEKDAYS[(i + options.weekStartsOn) % 7] })
+        h('span', 'month__weekday', { textContent: locale.weekdays[(i + options.weekStartsOn) % 7] })
       ));
 
       const days = h('div', 'month__days');
@@ -246,7 +285,7 @@ const createDateRangePicker = (() => {
     const updateValue = () => {
       const text = formatRange(state.range);
       valueText.textContent = text;
-      trigger.ariaLabel = `Date range: ${text}`;
+      trigger.ariaLabel = `${locale.labels.dateRange}: ${text}`;
     };
 
     const applyAppearance = () => {
@@ -470,6 +509,7 @@ const createDateRangePicker = (() => {
     document.addEventListener('click', onDocumentClick);
     document.addEventListener('keydown', onDocumentKeydown);
 
+    applyLocale();
     applyAppearance();
     render();
     updateValue();
@@ -480,12 +520,11 @@ const createDateRangePicker = (() => {
       getRange: () => ({ ...state.range }),
       setOptions(next) {
         options = { ...options, ...next };
-        if (next.range) {
-          Object.assign(state, IDLE, { range: next.range });
-          updateValue();
-        }
+        if (next.range) Object.assign(state, IDLE, { range: next.range });
+        if ('locale' in next || 'labels' in next) applyLocale();
         applyAppearance();
         render();
+        updateValue();
       },
       // Removes the picker and its document listeners, e.g. when a framework unmounts the element.
       destroy() {
@@ -495,6 +534,7 @@ const createDateRangePicker = (() => {
         document.removeEventListener('keydown', onDocumentKeydown);
         root.replaceChildren();
         root.classList.remove('picker');
+        root.removeAttribute('lang');
         root.style.colorScheme = '';
         root.style.removeProperty('--radius');
         root.style.removeProperty('--accent');

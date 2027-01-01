@@ -1,7 +1,7 @@
 {
   "name": "vanilla-date-range-picker",
-  "version": "1.6.1",
-  "description": "Lightweight vanilla JavaScript date range picker with zero dependencies: two-month calendar, range preview, endpoint re-editing, dark mode and full keyboard navigation.",
+  "version": "1.7.0",
+  "description": "Lightweight vanilla JavaScript date range picker with zero dependencies: two-month calendar, range preview, endpoint re-editing, localization, dark mode and full keyboard navigation.",
   "keywords": [
     "date-range-picker",
     "daterangepicker",
@@ -21,6 +21,8 @@
     "accessible",
     "a11y",
     "dark-mode",
+    "i18n",
+    "localization",
     "ui",
     "component"
   ],
